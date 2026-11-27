@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { PageHero } from "@/components/ui";
+import { Reveal, Tilt } from "@/components/motion";
 import { useLanguage } from "@/context/LanguageContext";
 
 const translations = {
@@ -98,19 +100,17 @@ export default function UrunlerPage() {
 
     return (
         <>
-            <section className="bg-secondary py-16 text-white">
-                <div className="mx-auto max-w-7xl px-4">
-                    <h1 className="text-4xl font-black leading-tight tracking-[-0.033em] md:text-5xl">{t.title}</h1>
-                    <p className="mt-4 text-lg text-white/80">{t.subtitle}</p>
-                </div>
-            </section>
+            <PageHero title={t.title} subtitle={t.subtitle} crumb={t.title} home={language === "EN" ? "Home" : "Ana Sayfa"} />
 
             <section className="bg-background-light py-16 dark:bg-background-dark sm:py-24">
                 <div className="mx-auto max-w-7xl px-4">
                     <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
                         {t.products.map((product, i) => (
-                            <div key={i} className="group flex flex-col overflow-hidden rounded-xl bg-white shadow-md transition-shadow hover:shadow-xl dark:bg-background-dark">
+                            <Reveal key={i} delay={(i % 4) * 90}>
+                            <Tilt className="fg-panel fg-panel-light h-full">
+                            <div className="group flex h-full flex-col">
                                 <div className="p-6 pb-2">
+                                    <span className="fg-mono fg-index">{String(i + 1).padStart(2, "0")}</span>
                                     <h3 className="text-xl font-bold text-secondary dark:text-white">{product.title}</h3>
                                 </div>
                                 <div className="relative h-48 w-full overflow-hidden">
@@ -133,6 +133,8 @@ export default function UrunlerPage() {
                                     </Link>
                                 </div>
                             </div>
+                            </Tilt>
+                            </Reveal>
                         ))}
                     </div>
                 </div>

@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { PageHero } from "@/components/ui";
+import { Reveal, Tilt } from "@/components/motion";
 import { useLanguage } from "@/context/LanguageContext";
 import { parseIcon } from "@/utils/iconUtils";
 
@@ -44,17 +46,7 @@ export default function HizmetlerPage() {
 
     return (
         <>
-            <section className="bg-secondary py-16 text-white">
-                <div className="mx-auto max-w-7xl px-4">
-                    <nav className="mb-4 flex items-center gap-2 text-sm">
-                        <Link href="/" className="hover:text-primary">{t.home}</Link>
-                        <span>/</span>
-                        <span>{t.title}</span>
-                    </nav>
-                    <h1 className="text-4xl font-black leading-tight tracking-[-0.033em] md:text-5xl">{t.title}</h1>
-                    <p className="mt-4 text-lg text-white/80">{t.subtitle}</p>
-                </div>
-            </section>
+            <PageHero title={t.title} subtitle={t.subtitle} crumb={t.title} home={t.home} />
 
             <section className="bg-background-light py-16 dark:bg-background-dark sm:py-24">
                 <div className="mx-auto max-w-7xl px-4">
@@ -66,29 +58,32 @@ export default function HizmetlerPage() {
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-                            {services.filter(s => s.isActive).map((service) => {
+                            {services.filter(s => s.isActive).map((service, idx) => {
                                 const { name: iconName, color: iconColor } = parseIcon(service.icon);
                                 return (
+                                    <Reveal key={service.id} delay={(idx % 3) * 100}>
+                                    <Tilt className="fg-panel fg-panel-light">
                                     <Link
-                                        key={service.id}
                                         href={`/hizmetler/${service.slug}`}
-                                        className="group flex flex-col items-center rounded-xl bg-white p-8 text-center shadow-md transition-all hover:-translate-y-1 hover:shadow-xl dark:bg-[#1c2127] dark:border dark:border-[#3b4754]"
+                                        className="group flex h-full flex-col p-8"
                                     >
-                                        <div className="mb-6 flex size-16 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/20">
+                                        <span className="fg-mono fg-index">{String(idx + 1).padStart(2, "0")}</span>
+                                        <div className="fg-ico mb-6 size-16">
                                             <span
-                                                className={`material-symbols-outlined text-4xl transition-colors ${!iconColor ? 'text-primary' : ''}`}
-                                                style={{ color: iconColor }}
+                                                className="material-symbols-outlined text-4xl"
                                             >
                                                 {iconName}
                                             </span>
                                         </div>
-                                        <h3 className="mb-3 text-xl font-bold text-secondary dark:text-white group-hover:text-primary transition-colors">
+                                        <h3 className="mb-3 text-xl font-bold text-secondary dark:text-white transition-colors group-hover:text-primary">
                                             {language === 'TR' ? service.titleTR : service.titleEN}
                                         </h3>
                                         <p className="mb-6 text-base text-secondary/70 dark:text-gray-400">
                                             {language === 'TR' ? service.descTR : service.descEN}
                                         </p>
                                     </Link>
+                                    </Tilt>
+                                    </Reveal>
                                 );
                             })}
                         </div>

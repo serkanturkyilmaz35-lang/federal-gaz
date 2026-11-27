@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { PageHero } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSettings } from "@/context/SettingsContext";
 import { useEncryption } from "@/context/EncryptionContext";
@@ -108,16 +109,12 @@ export default function IletisimPage() {
 
     return (
         <>
-            <section className="bg-secondary py-16 text-white">
-                <div className="mx-auto max-w-7xl px-4">
-                    <h1 className="text-4xl font-black leading-tight tracking-[-0.033em] md:text-5xl">
-                        {language === 'EN' ? t.title : (settings.contact_form_title || t.title)}
-                    </h1>
-                    <p className="mt-4 text-lg text-white/80">
-                        {language === 'EN' ? t.subtitle : (settings.contact_form_subtitle || t.subtitle)}
-                    </p>
-                </div>
-            </section>
+            <PageHero
+                title={language === 'EN' ? t.title : (settings.contact_form_title || t.title)}
+                subtitle={language === 'EN' ? t.subtitle : (settings.contact_form_subtitle || t.subtitle)}
+                crumb={t.title}
+                home={language === 'EN' ? 'Home' : 'Ana Sayfa'}
+            />
 
             <section className="bg-background-light py-16 dark:bg-background-dark sm:py-24">
                 <div className="mx-auto max-w-7xl px-4">
@@ -127,7 +124,7 @@ export default function IletisimPage() {
                             <div className="mt-8 space-y-6">
                                 {/* Address */}
                                 <div className="flex gap-4">
-                                    <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
+                                    <div className="fg-ico size-12">
                                         {(() => {
                                             const { name, color } = parseIcon(settings.contact_icon_address || 'location_on');
                                             return <span className="material-symbols-outlined text-2xl" style={{ color: color || undefined }}>{name}</span>
@@ -144,7 +141,7 @@ export default function IletisimPage() {
                                 {/* Phone 1 - Merkez */}
                                 {settings.contact_phone && (
                                     <div className="flex gap-4">
-                                        <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
+                                        <div className="fg-ico size-12">
                                             {(() => {
                                                 const { name, color } = parseIcon(settings.contact_icon_phone || 'phone');
                                                 return <span className="material-symbols-outlined text-2xl" style={{ color: color || undefined }}>{name}</span>
@@ -167,7 +164,7 @@ export default function IletisimPage() {
                                 {/* GSM Numbers */}
                                 {(settings.contact_phone_2 || settings.contact_phone_3) && (
                                     <div className="flex gap-4">
-                                        <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
+                                        <div className="fg-ico size-12">
                                             {(() => {
                                                 const { name, color } = parseIcon(settings.contact_icon_gsm || 'smartphone');
                                                 return <span className="material-symbols-outlined text-2xl" style={{ color: color || undefined }}>{name}</span>
@@ -205,7 +202,7 @@ export default function IletisimPage() {
                                 {/* Email */}
                                 {settings.contact_email && (
                                     <div className="flex gap-4">
-                                        <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
+                                        <div className="fg-ico size-12">
                                             {(() => {
                                                 const { name, color } = parseIcon(settings.contact_icon_email || 'mail');
                                                 return <span className="material-symbols-outlined text-2xl" style={{ color: color || undefined }}>{name}</span>
@@ -223,7 +220,7 @@ export default function IletisimPage() {
 
                             {/* Map and Directions */}
                             <div className="mt-8">
-                                <div className="overflow-hidden rounded-xl shadow-md">
+                                <div className="fg-panel fg-panel-light">
                                     <iframe
                                         src={`https://maps.google.com/maps?q=${settings.contact_map_lat || '39.9876'},${settings.contact_map_lng || '32.7543'}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
                                         width="100%"
@@ -250,7 +247,7 @@ export default function IletisimPage() {
                             </div>
                         </div>
 
-                        <div className="flex flex-col rounded-xl bg-white p-8 shadow-md dark:bg-background-dark">
+                        <div className="fg-panel fg-panel-light flex flex-col p-8">
                             <h2 className="text-2xl font-bold text-secondary dark:text-white">{t.formTitle}</h2>
                             <form onSubmit={handleSubmit} className="mt-6 flex flex-1 flex-col gap-4">
                                 {/* Standard Fields */}

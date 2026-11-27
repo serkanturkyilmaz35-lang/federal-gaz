@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHero } from "@/components/ui";
+import { Reveal, Tilt } from "@/components/motion";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePageContent, getSectionValue } from "@/hooks/usePageContent";
 
@@ -73,16 +75,7 @@ export default function HakkimizdaPage() {
     return (
         <>
             {/* Page Header */}
-            <section className="bg-secondary py-16 text-white">
-                <div className="mx-auto max-w-7xl px-4">
-                    <h1 className="text-4xl font-black leading-tight tracking-[-0.033em] md:text-5xl">
-                        {headerTitle}
-                    </h1>
-                    <p className="mt-4 text-lg text-white/80">
-                        {headerSubtitle}
-                    </p>
-                </div>
-            </section>
+            <PageHero title={headerTitle} subtitle={headerSubtitle} crumb={headerTitle} home={language === "EN" ? "Home" : "Ana Sayfa"} />
 
             {/* Content */}
             <section className="bg-background-light py-16 dark:bg-background-dark sm:py-24">
@@ -112,12 +105,16 @@ export default function HakkimizdaPage() {
                         </h2>
                         <div className="mt-8 grid gap-8 md:grid-cols-3">
                             {valuesItems.map((value, index) => (
-                                <div key={index} className="rounded-xl bg-white p-6 shadow-md dark:bg-background-dark">
-                                    <h3 className="text-xl font-bold text-primary">{value.title}</h3>
-                                    <p className="mt-2 text-secondary/70 dark:text-white/60">
-                                        {value.description}
-                                    </p>
-                                </div>
+                                <Reveal key={index} delay={index * 100}>
+                                    <Tilt className="fg-panel fg-panel-light h-full">
+                                        <div className="p-7">
+                                            <span className="fg-mono fg-index">{String(index + 1).padStart(2, "0")}</span>
+                                            <div className="fg-ico mb-5 size-12"><span className="material-symbols-outlined">{["verified", "handshake", "bolt"][index % 3]}</span></div>
+                                            <h3 className="text-xl font-bold text-secondary dark:text-white">{value.title}</h3>
+                                            <p className="mt-2 text-secondary/70 dark:text-white/60">{value.description}</p>
+                                        </div>
+                                    </Tilt>
+                                </Reveal>
                             ))}
                         </div>
                     </div>
