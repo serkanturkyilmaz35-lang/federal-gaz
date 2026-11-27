@@ -112,7 +112,7 @@ export interface SiteSettingsData {
 const defaultSettings: SiteSettingsData = {
     site_name: "Federal Gaz",
     site_slogan: "Endüstriyel Gaz Çözümleri",
-    logo_url: "/logo.jpg",
+    logo_url: "/logo.webp",
     favicon_url: "/icon.png",
     footer_copyright: "© 2025 Federal Gaz. Tüm hakları saklıdır.",
     contact_address: "İvedik OSB, 1550. Cad. No:1, 06378 Yenimahalle/Ankara",

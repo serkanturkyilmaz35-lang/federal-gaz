@@ -94,7 +94,7 @@ export default function Header() {
                         {/* Logo (Centered on Mobile, Left on Desktop) */}
                         <Link href="/" className="relative flex items-center justify-center lg:justify-start">
                             <img
-                                src={settings.logo_url || "/logo.jpg"}
+                                src={settings.logo_url || "/logo.webp"}
                                 alt={settings.site_name || "Federal Gaz Logo"}
                                 fetchPriority="high"
                                 decoding="async"
@@ -172,7 +172,7 @@ export default function Header() {
                             {/* Logo (Center) */}
                             <div className="relative flex items-center justify-center">
                                 <img
-                                    src={settings.logo_url || "/logo.jpg"}
+                                    src={settings.logo_url || "/logo.webp"}
                                     alt={settings.site_name || "Federal Gaz Logo"}
                                     className="h-16 w-auto object-contain"
                                     style={{ mixBlendMode: 'multiply' }}

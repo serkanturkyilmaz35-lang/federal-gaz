@@ -19,7 +19,7 @@ const translations = {
                 title: "Endüstriyel Gazlar",
                 desc: "Oksijen, Azot, Argon, Karbondioksit",
                 slug: "endustriyel-gazlar",
-                image: "/products/endustriyel-gazlar-custom.jpg" // Custom user image
+                image: "/products/endustriyel-gazlar-custom.webp" // Custom user image
             },
             {
                 title: "Kaynak Gazları",
@@ -43,7 +43,7 @@ const translations = {
                 title: "Kriyojenik Sıvılar",
                 desc: "Sıvı Azot, Sıvı Oksijen, Sıvı Argon",
                 slug: "kriyojenik-sivilar",
-                image: "/products/kriyojenik-sivilar-custom.jpg" // Custom user image
+                image: "/products/kriyojenik-sivilar-custom.webp" // Custom user image
             }
         ]
     },
@@ -62,7 +62,7 @@ const translations = {
                 title: "Industrial Gases",
                 desc: "Oxygen, Nitrogen, Argon, Carbon Dioxide",
                 slug: "industrial-gases",
-                image: "/products/endustriyel-gazlar-custom.jpg"
+                image: "/products/endustriyel-gazlar-custom.webp"
             },
             {
                 title: "Welding Gases",
@@ -86,7 +86,7 @@ const translations = {
                 title: "Cryogenic Liquids",
                 desc: "Liquid Nitrogen, Liquid Oxygen, Liquid Argon",
                 slug: "cryogenic-liquids",
-                image: "/products/kriyojenik-sivilar-custom.jpg"
+                image: "/products/kriyojenik-sivilar-custom.webp"
             }
         ]
     }

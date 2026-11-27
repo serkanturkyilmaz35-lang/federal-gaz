@@ -44,8 +44,8 @@ const defaultProducts = [
         descEN: 'Industrial production cornerstone high quality industrial gases.',
         contentTR: 'Metalürjiden kimyaya, otomotivden inşaata kadar pek çok sektörün ihtiyaç duyduğu Oksijen, Azot, Argon ve Karbondioksit gazlarını sağlıyoruz. Üretim süreçlerinizde verimliliği artırmak ve maliyetleri düşürmek için özel gaz tedarik çözümleri (tüp, manifold, dökme sıvı) geliştiriyoruz.',
         contentEN: 'We provide Oxygen, Nitrogen, Argon, and Carbon Dioxide gases needed by many sectors from metallurgy to chemistry, automotive to construction. We develop custom gas supply solutions to increase efficiency and reduce costs in your production processes.',
-        image: '/products/endustriyel-gazlar-custom.jpg',
-        heroImage: '/products/endustriyel-gazlar-custom.jpg',
+        image: '/products/endustriyel-gazlar-custom.webp',
+        heroImage: '/products/endustriyel-gazlar-custom.webp',
         featuresTR: 'Yüksek Saflıkta Sanayi Gazları\nArgon, Azot, Oksijen, CO2\nKesintisiz ve Güvenilir Tedarik\nÇeşitli Tüp Boyutları (10L, 50L)',
         featuresEN: 'High Purity Industrial Gases\nArgon, Nitrogen, Oxygen, CO2\nContinuous and Reliable Supply\nVarious Cylinder Sizes (10L, 50L)',
         specsTR: JSON.stringify([
@@ -146,8 +146,8 @@ const defaultProducts = [
         descEN: 'Liquid phase gases for industrial cooling and freezing.',
         contentTR: '-196°C\'ye varan soğuklukta Sıvı Azot, Sıvı Oksijen ve Sıvı Argon tedariğimiz ile biyolojik örnek saklama, metal büzdürme, gıda dondurma gibi kriyojenik uygulamalarınız için çözüm ortağınızız.',
         contentEN: 'We are your solution partner for cryogenic applications such as biological sample storage, metal shrinking, and food freezing with our commercial Liquid Nitrogen, Liquid Oxygen, and Liquid Argon supply down to -196°C.',
-        image: '/products/kriyojenik-sivilar-custom.jpg',
-        heroImage: '/products/kriyojenik-sivilar-custom.jpg',
+        image: '/products/kriyojenik-sivilar-custom.webp',
+        heroImage: '/products/kriyojenik-sivilar-custom.webp',
         featuresTR: '-196°C Sıvı Azot\nDewar ve Tank Dolumu\nYüksek Soğutma Kapasitesi',
         featuresEN: '-196°C Liquid Nitrogen\nDewar and Tank Filling\nHigh Cooling Capacity',
         specsTR: JSON.stringify([

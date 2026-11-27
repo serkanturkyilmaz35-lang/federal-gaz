@@ -37,14 +37,14 @@ const translations = {
 
 // Ürün listesi - Profesyonel gaz tüpü görselleri
 const defaultProducts = [
-    { title: "Medikal Oksijen", image: "/gallery/medikal-oksijen.png" },
-    { title: "Endüstriyel Oksijen", image: "/gallery/endustriyel-oksijen.png" },
-    { title: "Azot (N₂)", image: "/gallery/azot.png" },
-    { title: "Argon (Ar)", image: "/gallery/argon.png" },
-    { title: "Karbondioksit (CO₂)", image: "/gallery/karbondioksit.png" },
-    { title: "Asetilen", image: "/gallery/asetilen.png" },
-    { title: "Propan", image: "/gallery/propan.png" },
-    { title: "Helyum (He)", image: "/gallery/helyum.png" },
+    { title: "Medikal Oksijen", image: "/gallery/medikal-oksijen.webp" },
+    { title: "Endüstriyel Oksijen", image: "/gallery/endustriyel-oksijen.webp" },
+    { title: "Azot (N₂)", image: "/gallery/azot.webp" },
+    { title: "Argon (Ar)", image: "/gallery/argon.webp" },
+    { title: "Karbondioksit (CO₂)", image: "/gallery/karbondioksit.webp" },
+    { title: "Asetilen", image: "/gallery/asetilen.webp" },
+    { title: "Propan", image: "/gallery/propan.webp" },
+    { title: "Helyum (He)", image: "/gallery/helyum.webp" },
 ];
 
 // Hizmetler
@@ -105,11 +105,11 @@ export default function HomePage() {
     const heroDesc = getSectionValue(cmsContent, 'hero', 'description', t.heroDesc) as string;
     const heroButtonText = getSectionValue(cmsContent, 'hero', 'buttonText', t.orderBtn) as string;
     const heroImages = getSectionValue(cmsContent, 'hero', 'images', [
-        "/hero/industrial-cylinders-1.png",
+        "/hero/industrial-cylinders-1.webp",
         "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=1920&h=1080&fit=crop",
         "https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?w=1920&h=1080&fit=crop",
         "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1920&h=1080&fit=crop",
-        "/hero/industrial-cylinders-2.png",
+        "/hero/industrial-cylinders-2.webp",
     ]) as string[];
 
     const marqueeText = getSectionValue(cmsContent, 'marquee', 'text',

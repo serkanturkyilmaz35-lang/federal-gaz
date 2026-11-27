@@ -12,7 +12,7 @@ const defaultSettings = {
     // General
     site_name: "Federal Gaz",
     site_slogan: "Endüstriyel Gaz Çözümleri",
-    logo_url: "/logo.jpg",
+    logo_url: "/logo.webp",
     favicon_url: "/icon.png",
     footer_copyright: "© 2025 Federal Gaz. Tüm hakları saklıdır.",
 

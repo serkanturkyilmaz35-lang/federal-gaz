@@ -61,7 +61,7 @@ const defaultProductData: Record<string, { TR: ProductContent; EN: ProductConten
             title: "Endüstriyel Gazlar",
             description: "Endüstriyel üretimlerin temel taşı olan yüksek kaliteli sanayi gazları.",
             longDescription: "Metalürjiden kimyaya, otomotivden inşaata kadar pek çok sektörün ihtiyaç duyduğu Oksijen, Azot, Argon ve Karbondioksit gazlarını sağlıyoruz. Üretim süreçlerinizde verimliliği artırmak ve maliyetleri düşürmek için özel gaz tedarik çözümleri (tüp, manifold, dökme sıvı) geliştiriyoruz.",
-            image: "/products/endustriyel-gazlar-custom.jpg",
+            image: "/products/endustriyel-gazlar-custom.webp",
             features: [
                 "Yüksek Saflıkta Sanayi Gazları",
                 "Argon, Azot, Oksijen, CO2",
@@ -78,7 +78,7 @@ const defaultProductData: Record<string, { TR: ProductContent; EN: ProductConten
             title: "Industrial Gases",
             description: "High quality industrial gases - the cornerstone of industrial production.",
             longDescription: "We provide Oxygen, Nitrogen, Argon, and Carbon Dioxide gases needed by many sectors from metallurgy to chemistry, automotive to construction. We develop custom gas supply solutions to increase efficiency and reduce costs in your production processes.",
-            image: "/products/endustriyel-gazlar-custom.jpg",
+            image: "/products/endustriyel-gazlar-custom.webp",
             features: [
                 "High Purity Industrial Gases",
                 "Argon, Nitrogen, Oxygen, CO2",
@@ -119,8 +119,8 @@ const defaultProductData: Record<string, { TR: ProductContent; EN: ProductConten
         EN: { title: "Special Gases", description: "Ultra-high purity gases for laboratories and analyzers.", longDescription: "Special gas mixtures and ultra-high purity (5.0, 6.0) gases produced with ppm and ppb level precision for sensitive analysis devices, calibration processes, and research laboratories.", image: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=1200&auto=format&fit=crop&q=80", features: ["Certified Mixtures", "High Purity (up to 6.0)", "Special Regulators"], specs: [{ label: "Purity", value: "99.999%+" }, { label: "Use", value: "Calibration, Analysis" }] }
     },
     "kriyojenik-sivilar": {
-        TR: { title: "Kriyojenik Sıvılar", description: "Endüstriyel soğutma ve dondurma için sıvı fazda gazlar.", longDescription: "-196°C'ye varan soğuklukta Sıvı Azot, Sıvı Oksijen ve Sıvı Argon tedariğimiz ile biyolojik örnek saklama, metal büzdürme, gıda dondurma gibi kriyojenik uygulamalarınız için çözüm ortağınızız.", image: "/products/kriyojenik-sivilar-custom.jpg", features: ["-196°C Sıvı Azot", "Dewar ve Tank Dolumu", "Yüksek Soğutma Kapasitesi"], specs: [{ label: "Form", value: "Sıvı Faz" }, { label: "Sıcaklık", value: "-196°C (LN2)" }] },
-        EN: { title: "Cryogenic Liquids", description: "Liquid phase gases for industrial cooling and freezing.", longDescription: "We are your solution partner for cryogenic applications such as biological sample storage, metal shrinking, and food freezing with our commercial Liquid Nitrogen, Liquid Oxygen, and Liquid Argon supply down to -196°C.", image: "/products/kriyojenik-sivilar-custom.jpg", features: ["-196°C Liquid Nitrogen", "Dewar and Tank Filling", "High Cooling Capacity"], specs: [{ label: "Form", value: "Liquid Phase" }, { label: "Temperature", value: "-196°C (LN2)" }] }
+        TR: { title: "Kriyojenik Sıvılar", description: "Endüstriyel soğutma ve dondurma için sıvı fazda gazlar.", longDescription: "-196°C'ye varan soğuklukta Sıvı Azot, Sıvı Oksijen ve Sıvı Argon tedariğimiz ile biyolojik örnek saklama, metal büzdürme, gıda dondurma gibi kriyojenik uygulamalarınız için çözüm ortağınızız.", image: "/products/kriyojenik-sivilar-custom.webp", features: ["-196°C Sıvı Azot", "Dewar ve Tank Dolumu", "Yüksek Soğutma Kapasitesi"], specs: [{ label: "Form", value: "Sıvı Faz" }, { label: "Sıcaklık", value: "-196°C (LN2)" }] },
+        EN: { title: "Cryogenic Liquids", description: "Liquid phase gases for industrial cooling and freezing.", longDescription: "We are your solution partner for cryogenic applications such as biological sample storage, metal shrinking, and food freezing with our commercial Liquid Nitrogen, Liquid Oxygen, and Liquid Argon supply down to -196°C.", image: "/products/kriyojenik-sivilar-custom.webp", features: ["-196°C Liquid Nitrogen", "Dewar and Tank Filling", "High Cooling Capacity"], specs: [{ label: "Form", value: "Liquid Phase" }, { label: "Temperature", value: "-196°C (LN2)" }] }
     }
 };
 
