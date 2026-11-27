@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSettings } from "@/context/SettingsContext";
-import { Reveal, Tilt, ParallaxStage } from "@/components/motion";
 import { usePageContent, getSectionValue } from "@/hooks/usePageContent";
 
 const translations = {
@@ -175,7 +174,7 @@ export default function HomePage() {
                     {heroImages.map((image, index) => (
                         <div
                             key={index}
-                            className={`absolute inset-0 transition-opacity duration-1000 ${index === currentSlide ? 'opacity-100 fg-kb' : 'opacity-0'}`}
+                            className={`absolute inset-0 transition-opacity duration-1000 ${index === currentSlide ? 'opacity-100' : 'opacity-0'}`}
                             style={{
                                 backgroundImage: shownSlides.includes(index)
                                     ? `linear-gradient(rgba(41, 40, 40, 0.4) 0%, rgba(41, 40, 40, 0.6) 100%), url("${optimizeHero(image)}")`
@@ -187,21 +186,17 @@ export default function HomePage() {
                         />
                     ))}
 
-                    <ParallaxStage className="relative z-10 flex min-h-[560px] flex-col items-center justify-center gap-6 p-4 text-center">
-                        <span className="fg-orb fg-layer hidden md:block" style={{ width: 120, height: 120, left: '9%', top: '16%', '--dx': '-40px', '--t': '8s' } as React.CSSProperties} aria-hidden />
-                        <span className="fg-orb fg-layer hidden md:block" style={{ width: 64, height: 64, right: '14%', top: '24%', '--dx': '60px', '--t': '6s', '--dl': '-2s' } as React.CSSProperties} aria-hidden />
-                        <span className="fg-orb fg-layer hidden md:block" style={{ width: 92, height: 92, right: '22%', bottom: '14%', '--dx': '-24px', '--t': '9s', '--dl': '-4s' } as React.CSSProperties} aria-hidden />
-                        <span className="fg-orb fg-layer" style={{ width: 40, height: 40, left: '14%', bottom: '22%', '--dx': '28px', '--t': '7s', '--dl': '-1s' } as React.CSSProperties} aria-hidden />
-                        <div className="fg-layer flex max-w-3xl flex-col gap-4" style={{ '--dx': '14px' } as React.CSSProperties}>
-                            <Reveal><h1 className="text-4xl font-black leading-tight tracking-[-0.033em] text-white [text-shadow:0_4px_30px_rgba(0,0,0,.35)] md:text-6xl">{heroTitle}</h1></Reveal>
-                            <Reveal delay={150}><h2 className="text-base font-normal leading-normal text-white md:text-lg">{heroDesc}</h2></Reveal>
+                    <div className="relative z-10 flex min-h-[560px] flex-col items-center justify-center gap-6 p-4 text-center">
+                        <div className="flex max-w-3xl flex-col gap-4">
+                            <h1 className="text-4xl font-black leading-tight tracking-[-0.033em] text-white md:text-6xl">{heroTitle}</h1>
+                            <h2 className="text-base font-normal leading-normal text-white md:text-lg">{heroDesc}</h2>
                         </div>
-                        <Reveal delay={300}><div className="mt-4 flex flex-wrap justify-center gap-4">
-                            <Link href="/siparis" className="fg-btn flex h-12 min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-primary px-6 text-base font-bold leading-normal tracking-[0.015em] text-white transition-transform hover:scale-105 hover:bg-primary/90">
+                        <div className="mt-4 flex flex-wrap justify-center gap-4">
+                            <Link href="/siparis" className="flex h-12 min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-primary px-6 text-base font-bold leading-normal tracking-[0.015em] text-white transition-transform hover:scale-105 hover:bg-primary/90">
                                 <span className="truncate">{heroButtonText}</span>
                             </Link>
-                        </div></Reveal>
-                    </ParallaxStage>
+                        </div>
+                    </div>
 
                     {/* Slider Controls - Mobile: Bottom aligned, Desktop: Center aligned */}
                     <button
@@ -237,25 +232,24 @@ export default function HomePage() {
             {/* About Us Section */}
             <section className="bg-background-light py-16 dark:bg-background-dark sm:py-24">
                 <div className="mx-auto max-w-7xl px-4">
-                    <Reveal className="mx-auto max-w-3xl text-center">
+                    <div className="mx-auto max-w-3xl text-center">
                         <h2 className="text-3xl font-bold leading-tight tracking-[-0.015em] text-secondary dark:text-white sm:text-4xl">{aboutTitle}</h2>
-                        <span className="fg-underline" />
                         <p className="mt-6 text-lg font-normal leading-relaxed text-secondary/80 dark:text-white/70">{aboutDesc}</p>
                         <div className="mt-8">
                             <Link href="/hakkimizda" className="font-bold text-primary hover:underline">{aboutLinkText}</Link>
                         </div>
-                    </Reveal>
+                    </div>
                 </div>
             </section>
 
             {/* Ürün Yelpazemiz - Slider */}
             <section className="py-16 dark:bg-background-dark" style={{ backgroundColor: '#ece6e4' }}>
                 <div className="mx-auto max-w-7xl px-4">
-                    <Reveal className="mb-10 text-center"><h2 className="text-3xl font-bold text-secondary dark:text-white">{productsTitle}</h2><span className="fg-underline" /></Reveal>
+                    <h2 className="mb-8 text-center text-3xl font-bold text-secondary dark:text-white">{productsTitle}</h2>
                     <div className="relative overflow-hidden">
                         <div className="flex animate-slide-infinite gap-8">
                             {[...products, ...products].map((product, index) => (
-                                <div key={index} className="w-64 flex-shrink-0"><Tilt className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+                                <div key={index} className="w-64 flex-shrink-0 overflow-hidden rounded-xl bg-white shadow-sm border border-gray-100">
                                     <div className="h-64 w-full bg-white flex items-center justify-center">
                                         <img
                                             src={product.image}
@@ -268,7 +262,7 @@ export default function HomePage() {
                                     <div className="py-1 text-center bg-[#b13329]">
                                         <span className="text-sm font-bold text-white">{product.title}</span>
                                     </div>
-                                </Tilt></div>
+                                </div>
                             ))}
                         </div>
                     </div>
@@ -278,28 +272,23 @@ export default function HomePage() {
             {/* Services Section */}
             <section className="bg-secondary/5 py-16 dark:bg-white/5 sm:py-24">
                 <div className="mx-auto max-w-7xl px-4">
-                    <Reveal className="mx-auto mb-12 max-w-3xl text-center">
+                    <div className="mx-auto mb-12 max-w-3xl text-center">
                         <h2 className="text-3xl font-bold leading-tight tracking-[-0.015em] text-secondary dark:text-white sm:text-4xl">{servicesTitle}</h2>
-                        <span className="fg-underline" />
                         <p className="mt-4 text-lg font-normal leading-relaxed text-secondary/80 dark:text-white/70">{servicesDesc}</p>
-                    </Reveal>
+                    </div>
                     <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
                         {servicesItems.map((service, index) => (
-                            <Reveal key={index} delay={index * 100}>
-                                <Tilt className="overflow-hidden rounded-xl bg-background-light shadow-md dark:bg-background-dark">
-                                    <Link href={service.link} className="flex flex-col">
-                                        <div className="overflow-hidden"><img src={service.image} alt={service.title} loading="lazy" decoding="async" className="fg-card-img h-48 w-full object-cover" /></div>
-                                        <div className="p-6 text-center">
-                                            <h3 className="mb-2 text-xl font-bold text-secondary dark:text-white">{service.title}</h3>
-                                            <p className="text-secondary/70 dark:text-white/60">{service.description}</p>
-                                        </div>
-                                    </Link>
-                                </Tilt>
-                            </Reveal>
+                            <Link key={index} href={service.link} className="flex flex-col overflow-hidden rounded-xl bg-background-light shadow-md transition-transform hover:scale-105 dark:bg-background-dark">
+                                <img src={service.image} alt={service.title} loading="lazy" decoding="async" className="h-48 w-full object-cover" />
+                                <div className="p-6 text-center">
+                                    <h3 className="mb-2 text-xl font-bold text-secondary dark:text-white">{service.title}</h3>
+                                    <p className="text-secondary/70 dark:text-white/60">{service.description}</p>
+                                </div>
+                            </Link>
                         ))}
                     </div>
                     <div className="mt-8 text-center">
-                        <Link href="/hizmetler" className="fg-btn inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-bold text-white transition-transform hover:scale-105 hover:bg-primary/90">
+                        <Link href="/hizmetler" className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-bold text-white transition-transform hover:scale-105 hover:bg-primary/90">
                             <span>{servicesButtonText}</span>
                             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
