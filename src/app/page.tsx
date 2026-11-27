@@ -199,15 +199,13 @@ export default function HomePage() {
             <ScrollProgress>
                 <section className="fg-gridbg relative overflow-hidden">
                     <div className="mx-auto max-w-7xl px-4 pb-14 pt-10 md:pt-14">
-                        <h1 className="fg-display relative z-10 text-center text-[clamp(44px,11vw,150px)] text-secondary">{heroTitle}</h1>
-                        {/* crane load hangs from above, cable runs behind the headline */}
-                        <div className="fg-lower pointer-events-none relative z-0 mx-auto -mt-2 w-[min(88vw,520px)]">
-                            <div className="fg-drop relative">
-                                <span className="fg-cable" aria-hidden />
-                                <div className="fg-sway"><GasPallet className="w-full drop-shadow-[0_30px_26px_rgba(0,0,0,.28)]" /></div>
+                        <div className="relative">
+                            <h1 className="fg-display relative z-0 text-center text-[clamp(44px,11vw,150px)] text-secondary">{heroTitle}</h1>
+                            <div className="fg-lower pointer-events-none absolute inset-x-0 -top-10 z-10 mx-auto w-[min(86vw,560px)] md:-top-14" style={{ top: undefined }}>
+                                <div className="fg-sway"><GasPallet className="w-full drop-shadow-[0_30px_30px_rgba(0,0,0,.25)]" /></div>
                             </div>
                         </div>
-                        <div className="mt-10 flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
+                        <div className="mt-[min(52vw,340px)] flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
                             <Reveal className="max-w-md"><p className="fg-mono text-secondary/80 !tracking-[.08em] !text-sm leading-relaxed">{heroDesc}</p></Reveal>
                             <Reveal delay={150}>
                                 <Link href="/siparis" className="fg-btn inline-flex h-14 items-center gap-3 rounded-lg bg-primary px-8 text-lg font-extrabold text-white shadow-[0_14px_30px_-12px_rgba(177,51,41,.9)] transition-transform hover:scale-105">
@@ -259,7 +257,7 @@ export default function HomePage() {
                             <p className="mt-4 text-white/70">{servicesDesc}</p>
                         </Reveal>
                         <div className="relative mt-14 grid gap-8 md:mt-20 md:grid-cols-3">
-                            <div className="fg-lower pointer-events-none absolute left-1/2 top-[-6%] z-0 hidden w-[34%] -translate-x-1/2 opacity-95 md:block"><div className="fg-sway"><GasPallet className="w-full drop-shadow-[0_30px_24px_rgba(0,0,0,.5)]" /></div></div>
+                            <div className="fg-lower pointer-events-none absolute left-1/2 top-[-6%] z-0 hidden w-[34%] -translate-x-1/2 opacity-90 md:block"><div className="fg-sway"><GasPallet className="w-full" /></div></div>
                             {servicesItems.map((service, index) => (
                                 <Reveal key={index} delay={index * 120} className={index === 1 ? 'md:mt-72' : index === 2 ? 'md:mt-24' : ''}>
                                     <Tilt className="fg-panel relative z-10">
