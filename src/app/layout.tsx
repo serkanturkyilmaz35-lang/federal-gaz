@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { headers } from "next/headers";
+import { unstable_cache } from "next/cache";
 import { SiteSettings, connectToDatabase } from "@/lib/models"; // Import models
 
 const inter = Inter({
@@ -94,12 +95,11 @@ import { NotificationProvider } from "@/context/NotificationContext";
 import { SettingsProvider } from "@/context/SettingsContext"; // Import SettingsProvider
 import { EncryptionProvider } from "@/context/EncryptionContext";
 
-// Fetch settings helper
-async function getSiteSettings() {
-    try {
+// Cached for 60s: the root layout runs on every request, so an uncached DB query
+// here delays every page load and navigation. Errors throw so they are never cached.
+const loadSiteSettings = unstable_cache(
+    async () => {
         await connectToDatabase();
-        // Use raw query or ensuring the model is loaded to avoid "Model not defined" in dev
-        // In production, standard findAll works fine.
         const settings = await SiteSettings.findAll();
 
         const settingsObj: Record<string, string> = {};
@@ -109,6 +109,15 @@ async function getSiteSettings() {
             }
         });
         return settingsObj;
+    },
+    ['site-settings'],
+    { revalidate: 60 }
+);
+
+// Fetch settings helper
+async function getSiteSettings() {
+    try {
+        return await loadSiteSettings();
     } catch (error) {
         console.error("Failed to fetch settings for layout:", error);
         return {};

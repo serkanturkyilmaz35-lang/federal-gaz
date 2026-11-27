@@ -11,12 +11,12 @@ export async function GET() {
             order: [['sortOrder', 'ASC'], ['id', 'ASC']],
         });
 
-        // Cache for 1 hour, stale-while-revalidate for 1 day
+        // Cache for 1 minute so dashboard edits show up quickly, revalidate in background
         return NextResponse.json(
             { products },
             {
                 headers: {
-                    'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+                    'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
                 }
             }
         );

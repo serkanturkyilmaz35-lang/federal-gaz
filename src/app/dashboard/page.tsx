@@ -19,8 +19,6 @@ import {
     Filler,
 } from "chart.js";
 import { Line, Doughnut } from "react-chartjs-2";
-import { robotoRegular } from "@/lib/fontRobotoRegular";
-import { robotoBold } from "@/lib/fontRobotoBold";
 
 // Register Chart.js components
 ChartJS.register(
@@ -294,6 +292,11 @@ export default function DashboardPage() {
         try {
             setExporting(true);
             const { jsPDF } = await import("jspdf");
+            // Fonts (~450KB) are only needed for PDF export, load on demand
+            const [{ robotoRegular }, { robotoBold }] = await Promise.all([
+                import("@/lib/fontRobotoRegular"),
+                import("@/lib/fontRobotoBold"),
+            ]);
 
             // Create PDF (A4 size: 210mm x 297mm)
             const pdf = new jsPDF("p", "mm", "a4");
