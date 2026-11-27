@@ -697,3 +697,13 @@ body {
 .fg-pulse::after { content: ""; position: absolute; inset: -4px; border-radius: 9999px; border: 1px solid #f4b834; animation: fg-ping 1.8s ease-out infinite; }
 @keyframes fg-ping { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.8); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .fg-pulse::after { animation: none; } .fg-ico { transform: none !important; } }
+
+/* ===== v3: crane template system ===== */
+.fg-display { font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: .95; }
+.fg-gridbg { background-color: #fff; background-image: linear-gradient(rgba(41,40,40,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(41,40,40,.05) 1px, transparent 1px); background-size: 56px 56px; }
+@keyframes fg-sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+.fg-sway { transform-origin: 50% 0; animation: fg-sway 5s ease-in-out infinite alternate; }
+.fg-lower { transform: translate3d(0, calc(var(--p, 0) * 80px), 0); will-change: transform; }
+.fg-paper { background: #fff; border-radius: 6px; box-shadow: 0 24px 50px -28px rgba(41,40,40,.55); }
+.fg-bignum { font-family: var(--font-anton), Impact, sans-serif; font-size: clamp(88px, 14vw, 160px); line-height: .85; color: rgba(41,40,40,.16); }
+@media (prefers-reduced-motion: reduce) { .fg-sway { animation: none; } .fg-lower { transform: none; } }
