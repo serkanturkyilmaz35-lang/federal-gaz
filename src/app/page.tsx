@@ -159,19 +159,13 @@ export default function HomePage() {
 
     return (
         <>
-            {/* Announcement */}
-            <div className="fg-announce overflow-hidden">
-                <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2.5">
-                    <span className="fg-mono flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-accent">
-                        <span className="fg-pulse" />{language === 'EN' ? 'Notice' : 'Duyuru'}
-                    </span>
-                    <div className="relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]">
-                        <div className="animate-marquee whitespace-nowrap">
-                            <span className="mx-6 text-sm font-medium text-white/85">{marqueeText}</span>
-                            <span className="mx-6 text-sm font-medium text-white/85">{marqueeText}</span>
-                            <span className="mx-6 text-sm font-medium text-white/85">{marqueeText}</span>
-                        </div>
-                    </div>
+            {/* Announcement Ticker */}
+            <div className="overflow-hidden bg-accent py-2">
+                <div className="animate-marquee whitespace-nowrap">
+                    <span className="mx-4 text-sm font-bold text-secondary">{marqueeText}</span>
+                    <span className="mx-4 text-sm font-bold text-secondary">{marqueeText}</span>
+                    <span className="mx-4 text-sm font-bold text-secondary">{marqueeText}</span>
+                    <span className="mx-4 text-sm font-bold text-secondary">{marqueeText}</span>
                 </div>
             </div>
 
@@ -194,6 +188,10 @@ export default function HomePage() {
                     ))}
 
                     <ParallaxStage className="relative z-10 flex min-h-[560px] flex-col items-center justify-center gap-6 p-4 text-center">
+                        <span className="fg-orb fg-layer hidden md:block" style={{ width: 120, height: 120, left: '9%', top: '16%', '--dx': '-40px', '--t': '8s' } as React.CSSProperties} aria-hidden />
+                        <span className="fg-orb fg-layer hidden md:block" style={{ width: 64, height: 64, right: '14%', top: '24%', '--dx': '60px', '--t': '6s', '--dl': '-2s' } as React.CSSProperties} aria-hidden />
+                        <span className="fg-orb fg-layer hidden md:block" style={{ width: 92, height: 92, right: '22%', bottom: '14%', '--dx': '-24px', '--t': '9s', '--dl': '-4s' } as React.CSSProperties} aria-hidden />
+                        <span className="fg-orb fg-layer" style={{ width: 40, height: 40, left: '14%', bottom: '22%', '--dx': '28px', '--t': '7s', '--dl': '-1s' } as React.CSSProperties} aria-hidden />
                         <div className="fg-layer flex max-w-3xl flex-col gap-4" style={{ '--dx': '14px' } as React.CSSProperties}>
                             <Reveal><h1 className="text-4xl font-black leading-tight tracking-[-0.033em] text-white [text-shadow:0_4px_30px_rgba(0,0,0,.35)] md:text-6xl">{heroTitle}</h1></Reveal>
                             <Reveal delay={150}><h2 className="text-base font-normal leading-normal text-white md:text-lg">{heroDesc}</h2></Reveal>
@@ -257,7 +255,7 @@ export default function HomePage() {
                     <div className="relative overflow-hidden">
                         <div className="flex animate-slide-infinite gap-8">
                             {[...products, ...products].map((product, index) => (
-                                <div key={index} className="w-64 flex-shrink-0"><Tilt className="fg-panel-light fg-panel">
+                                <div key={index} className="w-64 flex-shrink-0"><Tilt className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
                                     <div className="h-64 w-full bg-white flex items-center justify-center">
                                         <img
                                             src={product.image}
@@ -288,11 +286,10 @@ export default function HomePage() {
                     <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
                         {servicesItems.map((service, index) => (
                             <Reveal key={index} delay={index * 100}>
-                                <Tilt className="fg-panel fg-panel-light">
+                                <Tilt className="overflow-hidden rounded-xl bg-background-light shadow-md dark:bg-background-dark">
                                     <Link href={service.link} className="flex flex-col">
                                         <div className="overflow-hidden"><img src={service.image} alt={service.title} loading="lazy" decoding="async" className="fg-card-img h-48 w-full object-cover" /></div>
-                                        <div className="p-6">
-                                            <span className="fg-mono mb-2 block text-primary">{String(index + 1).padStart(2, "0")}</span>
+                                        <div className="p-6 text-center">
                                             <h3 className="mb-2 text-xl font-bold text-secondary dark:text-white">{service.title}</h3>
                                             <p className="text-secondary/70 dark:text-white/60">{service.description}</p>
                                         </div>
