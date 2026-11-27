@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Order, User, connectToDatabase } from "@/lib/models";
 import { sendEmail, getOrderStatusUpdateEmail } from "@/lib/email";
+import { requireRole } from '@/lib/auth';
 
 type OrderStatus = "PENDING" | "PREPARING" | "SHIPPING" | "COMPLETED" | "CANCELLED";
 
@@ -8,6 +9,9 @@ export async function PATCH(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 

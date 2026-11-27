@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import { User, Address, Order, connectToDatabase } from '@/lib/models';
+import { requireRole } from '@/lib/auth';
 
 // GET: All Site Members (all users regardless of role) with addresses and orders
-export async function GET() {
+export async function GET(request: Request) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 

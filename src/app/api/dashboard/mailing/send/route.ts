@@ -3,6 +3,7 @@
 import { NextResponse } from 'next/server';
 import { MailingCampaign, User, connectToDatabase, MailingLog, EmailTemplate } from '@/lib/models';
 import { sendEmail, getCampaignEmailTemplate } from '@/lib/email';
+import { requireRole } from '@/lib/auth';
 
 interface SendResult {
     email: string;
@@ -12,6 +13,9 @@ interface SendResult {
 
 // POST - Send campaign to recipients
 export async function POST(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         const { campaignId, externalRecipients } = await req.json();
 

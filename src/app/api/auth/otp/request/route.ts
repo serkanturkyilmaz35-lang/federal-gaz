@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { connectToDatabase, User, OTPToken } from '@/lib/models';
 import { sendEmail } from '@/lib/email';
 import { Op } from 'sequelize';
+import { generateCode, normalizeEmail, tooManyRequests, invalidateOpenCodes, purgeOldCodes } from '@/lib/otp';
 
 // Minimal OTP email for speed (smaller payload = faster)
 const getMinimalOTPHtml = (name: string, otp: string) => `
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
         if (!email) {
             return NextResponse.json({ error: 'E-posta adresi gereklidir' }, { status: 400 });
         }
-        email = email.trim().toLowerCase();
+        email = normalizeEmail(email);
 
         // DB connection
         await connectToDatabase();
@@ -40,10 +41,14 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Bu e-posta adresi ile kayıtlı yetkili kullanıcı bulunamadı.' }, { status: 404 });
         }
 
-        // Generate and save OTP
-        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        // Throttle: limits mail spam and the number of guessable codes per email
+        if (await tooManyRequests(email)) {
+            return NextResponse.json({ error: 'Çok fazla kod istendi. Lütfen birkaç dakika sonra tekrar deneyin.' }, { status: 429 });
+        }
 
-        // Use create but don't return instance to save time/resources if possible, or just raw
+        // Generate (crypto-secure) and save OTP; any earlier unused code stops working
+        const otp = generateCode();
+        await invalidateOpenCodes(email);
         await OTPToken.create({
             email,
             token: otp,
@@ -54,16 +59,20 @@ export async function POST(request: Request) {
 
         // Send email via Brevo - AWAIT for reliability in serverless
         // Backgrounding without await in Cloudflare/Netlify often leads to delays or failures
-        const emailResult = await sendEmail({
-            to: email,
-            subject: 'Doğrulama Kodu - Federal Gaz',
-            html: getMinimalOTPHtml(user.name, otp),
-        });
+        // (housekeeping of old rows runs alongside the send, it never blocks the response)
+        const [emailResult] = await Promise.all([
+            sendEmail({
+                to: email,
+                subject: 'Doğrulama Kodu - Federal Gaz',
+                html: getMinimalOTPHtml(user.name, otp),
+            }),
+            purgeOldCodes().catch(() => undefined),
+        ]);
 
         if (!emailResult.success) {
             console.error('[OTP] Email delivery failed:', emailResult.error);
-            // We still return success to the user as the OTP is in the DB, 
-            // but we'll know about the failure in logs.
+            // Do not claim success: the user would wait for a mail that never comes.
+            return NextResponse.json({ error: 'Doğrulama kodu e-posta ile gönderilemedi. Lütfen tekrar deneyin.' }, { status: 502 });
         }
 
         console.log(`[OTP] Total API Time: ${Date.now() - t0}ms`);

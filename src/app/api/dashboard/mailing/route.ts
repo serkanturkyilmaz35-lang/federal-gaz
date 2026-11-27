@@ -2,9 +2,13 @@
 
 import { NextResponse } from 'next/server';
 import { MailingCampaign, User, connectToDatabase } from '@/lib/models';
+import { requireRole } from '@/lib/auth';
 
 // GET - List all campaigns
-export async function GET() {
+export async function GET(request: Request) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 
@@ -24,6 +28,9 @@ export async function GET() {
 
 // POST - Create new campaign
 export async function POST(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         const body = await req.json();
         const { name, subject, content, templateSlug, recipientType, recipientIds, externalRecipients, customLogoUrl, customProductImageUrl, campaignTitle, campaignHighlight, status, scheduledAt } = body;
@@ -107,6 +114,9 @@ export async function POST(req: Request) {
 
 // PUT - Update campaign
 export async function PUT(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         const body = await req.json();
         const { id, name, subject, content, status, scheduledAt, recipientType, recipientIds, externalRecipients, templateSlug, customLogoUrl, customProductImageUrl, campaignTitle, campaignHighlight } = body;
@@ -186,6 +196,9 @@ export async function PUT(req: Request) {
 
 // DELETE - Delete campaign
 export async function DELETE(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         const { searchParams } = new URL(req.url);
         const id = searchParams.get('id');

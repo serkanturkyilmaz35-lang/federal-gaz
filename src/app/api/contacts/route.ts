@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { ContactRequest, connectToDatabase } from '@/lib/models';
 import { Op } from 'sequelize';
+import { requireRole } from '@/lib/auth';
 
 // GET: List all contacts
-export async function GET() {
+export async function GET(request: Request) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
         const contacts = await ContactRequest.findAll({
@@ -19,6 +23,9 @@ export async function GET() {
 
 // DELETE: Bulk delete
 export async function DELETE(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
         const { ids } = await req.json();

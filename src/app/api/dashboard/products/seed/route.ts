@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { Product, connectToDatabase } from '@/lib/models';
+import { requireRole } from '@/lib/auth';
 
 // Default products matching EXACTLY the live site at federalgaz.com/urunler
 // AND matching the static fallback data in page.tsx
@@ -164,7 +165,10 @@ const defaultProducts = [
 ];
 
 // POST - Seed default products
-export async function POST() {
+export async function POST(request: Request) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 

@@ -3,8 +3,12 @@ import { MediaFile, connectToDatabase } from '@/lib/models';
 import { rename } from 'fs/promises';
 import { existsSync } from 'fs';
 import path from 'path';
+import { requireRole } from '@/lib/auth';
 
 export async function POST(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         const { searchParams } = new URL(req.url);
         const id = searchParams.get('id');

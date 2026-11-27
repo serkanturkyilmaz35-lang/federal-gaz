@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { QueryTypes } from 'sequelize';
 import { EmailTemplate } from '@/lib/models'; // Import directly
+import { requireRole } from '@/lib/auth';
 
 // Eksik kolon ekleme yardımcı fonksiyonu
 async function addColumnIfMissing(db: any, tableName: string, existingColumns: string[], columnName: string, columnDef: string): Promise<string> {
@@ -22,7 +23,10 @@ async function addColumnIfMissing(db: any, tableName: string, existingColumns: s
     return `${tableName}.${columnName}(var)`;
 }
 
-export async function POST() {
+export async function POST(request: Request) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     const results: string[] = [];
 
     try {

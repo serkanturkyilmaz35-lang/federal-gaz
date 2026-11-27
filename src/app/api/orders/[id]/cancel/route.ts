@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Order, connectToDatabase } from '@/lib/models';
 import { sendEmail, getOrderCancelledEmail } from '@/lib/email';
+import { requireRole } from '@/lib/auth';
 
 export async function POST(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         // Initialize database connection
         await connectToDatabase();

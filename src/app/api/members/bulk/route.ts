@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { User, connectToDatabase } from '@/lib/models';
 import crypto from 'crypto';
+import { requireRole } from '@/lib/auth';
 
 // Lazy load xlsx - heavy dependency (~2.5MB)
 // Only loaded when this specific route is called
@@ -24,6 +25,9 @@ interface ImportResult {
 
 // POST: Bulk import members from CSV/Excel file
 export async function POST(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 

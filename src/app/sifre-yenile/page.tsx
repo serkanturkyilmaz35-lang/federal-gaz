@@ -44,6 +44,7 @@ function ResetPasswordForm() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const token = searchParams.get("token");
+    const email = searchParams.get("email");
 
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -72,7 +73,7 @@ function ResetPasswordForm() {
             const res = await fetch("/api/auth/reset-password/confirm", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ token, password }),
+                body: JSON.stringify({ token, email, password }),
             });
 
             if (res.ok) {
@@ -91,7 +92,7 @@ function ResetPasswordForm() {
         }
     };
 
-    if (!token) {
+    if (!token || !email) {
         return (
             <div className="flex flex-1 items-center justify-center py-12">
                 <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg dark:bg-secondary text-center">

@@ -71,8 +71,9 @@ const initializeModels = () => {
     // Initialize associations
     initAssociations();
 
-    // Dev sync
-    if (process.env.NODE_ENV !== 'production') {
+    // Schema sync is opt-in (DB_SYNC=1): `alter: true` on every dev start would silently change
+    // whatever database .env points to, including production.
+    if (process.env.NODE_ENV !== 'production' && process.env.DB_SYNC === '1') {
         sequelize.sync({ alter: true }).catch(err => console.error('Sync Error:', err));
     }
 
@@ -256,6 +257,7 @@ interface OTPTokenAttributes {
     token: string;
     expiresAt: Date;
     isUsed: boolean;
+    createdAt?: Date;
 }
 
 interface OTPTokenCreationAttributes extends Optional<OTPTokenAttributes, 'id' | 'isUsed'> { }

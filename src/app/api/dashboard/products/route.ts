@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Product, connectToDatabase } from '@/lib/models';
+import { requireRole } from '@/lib/auth';
 
 // GET - Get all products
-export async function GET() {
+export async function GET(request: Request) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 
@@ -19,6 +23,9 @@ export async function GET() {
 
 // POST - Create new product
 export async function POST(request: NextRequest) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 
@@ -54,6 +61,9 @@ export async function POST(request: NextRequest) {
 
 // PUT - Update product
 export async function PUT(request: NextRequest) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 
@@ -81,6 +91,9 @@ export async function PUT(request: NextRequest) {
 
 // DELETE - Delete product
 export async function DELETE(request: NextRequest) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 

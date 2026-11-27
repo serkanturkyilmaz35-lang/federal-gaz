@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getCampaignEmailTemplate } from '@/lib/email';
+import { requireRole } from '@/lib/auth';
 
 export async function POST(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         const {
             templateSlug,

@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { User, AdminUser, connectToDatabase } from '@/lib/models';
 import { Op } from 'sequelize';
+import { requireRole } from '@/lib/auth';
 
 // GET: All Users (excluding 'user' role/members)
-export async function GET() {
+export async function GET(request: Request) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
         const users = await User.findAll({
@@ -21,6 +25,9 @@ export async function GET() {
 
 // POST: Create User (Admin)
 export async function POST(req: Request) {
+    const auth = await requireRole(req, ['admin']);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
         let { name, email, password, phone, role } = await req.json();

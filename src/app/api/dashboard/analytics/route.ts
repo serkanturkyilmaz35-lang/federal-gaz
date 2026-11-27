@@ -3,6 +3,7 @@ import { connectToDatabase, Order, User, ContactRequest } from '@/lib/models';
 import { getDb } from '@/lib/db';
 import { getRealtimeUsers, getActivePages, getTopPages, getTrafficSources, getKeyMetrics, getTopCities } from '@/lib/ga4';
 import { Op } from 'sequelize';
+import { requireRole } from '@/lib/auth';
 
 const sequelize = getDb();
 
@@ -77,6 +78,9 @@ async function getContactBreakdown(dateFilter?: { start: Date; end: Date }) {
 }
 
 export async function GET(request: NextRequest) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 

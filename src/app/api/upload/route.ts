@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireRole } from '@/lib/auth';
 
 
 export async function POST(request: NextRequest) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     let file: File | null = null;
     let base64Image: string = "";
 

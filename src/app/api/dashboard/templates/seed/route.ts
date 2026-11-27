@@ -2,6 +2,7 @@
 
 import { NextResponse } from 'next/server';
 import { EmailTemplate, connectToDatabase } from '@/lib/models';
+import { requireRole } from '@/lib/auth';
 
 // Default templates including special occasions
 const defaultTemplates = [
@@ -502,7 +503,10 @@ const defaultTemplates = [
     },
 ];
 
-export async function POST() {
+export async function POST(request: Request) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 

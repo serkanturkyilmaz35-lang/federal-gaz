@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import { MediaFile, ensureModels } from '@/lib/models';
+import { requireRole } from '@/lib/auth';
 
 const isDevelopment = process.env.NODE_ENV === 'development';
 
@@ -9,6 +10,9 @@ export async function PATCH(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         const { id } = await params;
 
@@ -46,6 +50,9 @@ export async function GET(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         const { id } = await params;
 

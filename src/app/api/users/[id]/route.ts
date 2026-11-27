@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { User, AdminUser, Address, connectToDatabase } from '@/lib/models';
+import { requireRole } from '@/lib/auth';
 
 export async function DELETE(req: Request, props: { params: Promise<{ id: string }> }) {
+    const auth = await requireRole(req, ['admin']);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
         const params = await props.params;
@@ -17,6 +21,9 @@ export async function DELETE(req: Request, props: { params: Promise<{ id: string
 }
 
 export async function PUT(req: Request, props: { params: Promise<{ id: string }> }) {
+    const auth = await requireRole(req, ['admin']);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
         const params = await props.params;

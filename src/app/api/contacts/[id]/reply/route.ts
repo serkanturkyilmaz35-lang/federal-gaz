@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sendEmail } from "@/lib/email";
+import { requireRole } from '@/lib/auth';
 
 function getContactReplyEmail(params: {
     customerName: string;
@@ -80,6 +81,9 @@ export async function POST(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         const { id } = await params;
         const contactId = parseInt(id, 10);

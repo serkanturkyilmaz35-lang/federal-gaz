@@ -2,6 +2,7 @@
 
 import { NextResponse } from 'next/server';
 import { Service, connectToDatabase } from '@/lib/models';
+import { requireRole } from '@/lib/auth';
 
 // GET - List all services
 export async function GET(req: Request) {
@@ -32,6 +33,9 @@ export async function GET(req: Request) {
 
 // POST - Create new service
 export async function POST(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         const body = await req.json();
         const {
@@ -72,6 +76,9 @@ export async function POST(req: Request) {
 
 // PUT - Update service
 export async function PUT(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         const body = await req.json();
         const {
@@ -136,6 +143,9 @@ export async function PUT(req: Request) {
 
 // DELETE - Delete service
 export async function DELETE(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         const { searchParams } = new URL(req.url);
         const id = searchParams.get('id');

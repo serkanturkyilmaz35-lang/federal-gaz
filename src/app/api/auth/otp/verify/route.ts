@@ -4,6 +4,7 @@ import { signToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
 import { Op } from 'sequelize';
 import crypto from 'crypto';
+import { isLockedOut, recordFailure, clearFailures, normalizeEmail } from '@/lib/otp';
 
 export async function POST(request: Request) {
     try {
@@ -13,10 +14,16 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'E-posta ve OTP gereklidir.' }, { status: 400 });
         }
 
-        email = email.trim().toLowerCase();
+        email = normalizeEmail(email);
+        otp = String(otp).trim();
 
         // 1. Verify OTP and get User in PARALLEL for speed
         await connectToDatabase();
+
+        // Brute-force protection: after 5 wrong codes the email is locked for 15 minutes
+        if (await isLockedOut(email)) {
+            return NextResponse.json({ error: 'Çok fazla hatalı deneme. Lütfen 15 dakika sonra tekrar deneyin.' }, { status: 429 });
+        }
 
         const [validToken, user] = await Promise.all([
             OTPToken.findOne({
@@ -36,6 +43,7 @@ export async function POST(request: Request) {
         ]);
 
         if (!validToken) {
+            await recordFailure(email);
             return NextResponse.json({ error: 'Geçersiz veya kullanılmış kod.' }, { status: 400 });
         }
 
@@ -58,7 +66,7 @@ export async function POST(request: Request) {
             user.update({ sessionToken })
         ];
 
-        await Promise.all(updatePromises);
+        await Promise.all([...updatePromises, clearFailures(email)]);
 
 
         // 6. Generate JWT with session token

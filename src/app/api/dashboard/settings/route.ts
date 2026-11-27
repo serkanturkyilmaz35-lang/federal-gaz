@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SiteSettings, connectToDatabase } from '@/lib/models';
+import { requireRole } from '@/lib/auth';
 
 // GET - Get all settings or by category
 export async function GET(request: NextRequest) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 
@@ -37,6 +41,9 @@ export async function GET(request: NextRequest) {
 
 // POST - Create or Update settings (bulk upsert)
 export async function POST(request: NextRequest) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 
@@ -86,6 +93,9 @@ export async function POST(request: NextRequest) {
 
 // PUT - Update single setting by key
 export async function PUT(request: NextRequest) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 

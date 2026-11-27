@@ -5,12 +5,16 @@ import { writeFile, mkdir, unlink } from 'fs/promises';
 import path from 'path';
 import { existsSync } from 'fs';
 import sharp from 'sharp';
+import { requireRole } from '@/lib/auth';
 
 // POST /api/dashboard/media/[id]/crop - Save cropped image
 export async function POST(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         const { id } = await params;
 

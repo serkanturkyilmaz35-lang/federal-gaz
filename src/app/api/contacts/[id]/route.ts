@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ContactRequest, connectToDatabase } from "@/lib/models";
+import { requireRole } from '@/lib/auth';
 
 // GET: Get single contact by ID
 export async function GET(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         const { id } = await params;
         const contactId = parseInt(id, 10);
@@ -45,6 +49,9 @@ export async function PATCH(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         const { id } = await params;
         const contactId = parseInt(id, 10);

@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { User, connectToDatabase } from '@/lib/models';
 import crypto from 'crypto';
+import { requireRole } from '@/lib/auth';
 
 // POST: Add a single member
 export async function POST(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 

@@ -3,9 +3,13 @@
 import { NextResponse } from 'next/server';
 import { User, Order, connectToDatabase } from '@/lib/models';
 import { Op, Sequelize } from 'sequelize';
+import { requireRole } from '@/lib/auth';
 
 // GET - List potential recipients with advanced marketing segmentation
 export async function GET(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         const { searchParams } = new URL(req.url);
         const type = searchParams.get('type') || 'all';

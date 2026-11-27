@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { Order, ContactRequest, connectToDatabase } from '@/lib/models';
+import { requireRole } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: Request) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 

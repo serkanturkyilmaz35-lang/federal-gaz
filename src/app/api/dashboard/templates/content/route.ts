@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { EmailTemplate, connectToDatabase } from '@/lib/models';
+import { requireRole } from '@/lib/auth';
 
 // Default professional content for each template type
 // This is exported for use in the mailing page
@@ -190,6 +191,9 @@ const defaultTemplateSubjects: { [key: string]: { subject: string; name: string 
 };
 
 export async function GET(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     const { searchParams } = new URL(req.url);
     const templateSlug = searchParams.get('slug');
 

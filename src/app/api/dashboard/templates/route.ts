@@ -8,6 +8,7 @@ import { EmailTemplate, MediaFile, connectToDatabase } from '@/lib/models';
 import { defaultTemplateContent } from '@/lib/email';
 import fs from 'fs';
 import path from 'path';
+import { requireRole } from '@/lib/auth';
 
 
 // Helper to sync image to MediaFile and move to templates folder
@@ -112,7 +113,10 @@ async function syncTemplateImage(url: string, templateSlug: string): Promise<str
 }
 
 // GET - List all templates
-export async function GET() {
+export async function GET(request: Request) {
+    const auth = await requireRole(request);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 
@@ -143,6 +147,9 @@ export async function GET() {
 
 // PUT - Update template
 export async function PUT(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         const body = await req.json();
         const { id, nameTR, nameEN, headerBgColor, headerTextColor, headerImage, bodyBgColor, bodyTextColor, buttonColor, footerBgColor, footerTextColor, footerImage, bannerImage, logoUrl, headerTitle, bodyContent, footerContact, headerHtml, footerHtml, isActive } = body;

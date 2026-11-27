@@ -2,6 +2,7 @@
 
 import { NextResponse } from 'next/server';
 import { Service, connectToDatabase } from '@/lib/models';
+import { requireRole } from '@/lib/auth';
 
 // Authentic service data extracted from static pages
 const defaultServices = [
@@ -148,6 +149,9 @@ const defaultServices = [
 ];
 
 export async function POST(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         await connectToDatabase();
 

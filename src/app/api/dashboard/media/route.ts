@@ -8,6 +8,7 @@ import path from 'path';
 import { existsSync } from 'fs';
 import { Op } from 'sequelize';
 import sharp from 'sharp';
+import { requireRole } from '@/lib/auth';
 
 
 // Initialize S3 client for Cloudflare R2
@@ -36,6 +37,9 @@ const WEBP_QUALITY = 80;
 // GET - List all media files
 // GET - List all media files
 export async function GET(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         const { searchParams } = new URL(req.url);
         const trash = searchParams.get('trash') === 'true';
@@ -61,6 +65,9 @@ export async function GET(req: Request) {
 
 // POST - Upload new file
 export async function POST(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         const formData = await req.formData();
         const file = formData.get('file') as File;
@@ -203,6 +210,9 @@ export async function POST(req: Request) {
 
 // DELETE - Delete file (Soft or Permanent)
 export async function DELETE(req: Request) {
+    const auth = await requireRole(req);
+    if (!auth.ok) return auth.response;
+
     try {
         const { searchParams } = new URL(req.url);
         const id = searchParams.get('id');
