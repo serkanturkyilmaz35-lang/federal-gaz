@@ -30,7 +30,8 @@ export default function ProfilePage() {
     const { user, logout, loading } = useAuth();
     const { language } = useLanguage();
     const { settings } = useSettings();
-    const { secureFetch } = useEncryption();
+    const { secureFetch, ensureReady } = useEncryption();
+    useEffect(() => { ensureReady(); }, [ensureReady]); // pre-warm; secureFetch also waits for it
     const router = useRouter();
     const [activeTab, setActiveTab] = useState<'info' | 'addresses' | 'orders'>('info');
     const [cmsContent, setCmsContent] = useState<CMSContent>({});

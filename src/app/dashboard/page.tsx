@@ -78,7 +78,7 @@ export default function DashboardPage() {
     // Fetch Orders for Real Data
     const fetchOrders = async () => {
         try {
-            const res = await fetch('/api/orders');
+            const res = await fetch('/api/orders?lite=1');
             const data = await res.json();
             if (data.success) {
                 const mappedOrders = data.orders.map((o: any) => {

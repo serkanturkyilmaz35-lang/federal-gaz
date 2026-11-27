@@ -57,6 +57,8 @@ export const getDb = (): Sequelize | null => {
         port: dbConfig.port,
         dialect: 'mysql',
         dialectOptions: isLocal ? {} : {
+          connectTimeout: 10000,
+          enableKeepAlive: true,
           ssl: {
             require: true,
             rejectUnauthorized: false
@@ -64,12 +66,15 @@ export const getDb = (): Sequelize | null => {
         },
         dialectModule: mysql2,
         logging: false,
+        // Serverless: every function instance has its own pool and instances multiply under load.
+        // Small pool + short idle so a burst of instances cannot exhaust the database's connection
+        // limit, and idle connections are not left half-open when the instance is frozen.
         pool: {
-          max: 10,  // Increased to prevent connection exhaustion
+          max: 4,
           min: 0,
-          acquire: 30000,
-          idle: 60000,
-          evict: 60000
+          acquire: 15000,
+          idle: 10000,
+          evict: 5000
         }
       });
       console.log('✅ Sequelize instance created with MySQL config.');

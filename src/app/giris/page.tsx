@@ -76,7 +76,8 @@ export default function LoginPage() {
     const { settings } = useSettings();
     const { login } = useAuth();
     const router = useRouter();
-    const { secureFetch, isReady } = useEncryption();
+    const { secureFetch, isReady, ensureReady } = useEncryption();
+    useEffect(() => { ensureReady(); }, [ensureReady]); // start the E2EE handshake only on pages that need it
     const { executeRecaptcha } = useRecaptcha();
 
     const [content, setContent] = useState<CMSContent>({});

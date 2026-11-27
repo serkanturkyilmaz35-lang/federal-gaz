@@ -1,10 +1,17 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
-import forge from 'node-forge';
+import React, { createContext, useCallback, useContext, useRef, useState } from "react";
+
+// node-forge is ~280 KB: load it only when a page really needs encryption (login, register,
+// contact, profile) instead of shipping it to every visitor on every page.
+type Forge = typeof import("node-forge");
+let forgePromise: Promise<Forge> | null = null;
+const loadForge = (): Promise<Forge> => (forgePromise ??= import("node-forge").then((m) => (m as unknown as { default: Forge }).default ?? (m as unknown as Forge)));
 
 interface EncryptionContextType {
     isReady: boolean;
+    /** Starts the handshake if it has not started yet (idempotent). Call it from pages that submit encrypted data. */
+    ensureReady: () => Promise<void>;
     encrypt: (data: any) => Promise<string | null>;
     decrypt: (encrypted: string) => Promise<any | null>;
     secureFetch: (url: string, options?: RequestInit) => Promise<Response>;
@@ -13,6 +20,7 @@ interface EncryptionContextType {
 
 const EncryptionContext = createContext<EncryptionContextType>({
     isReady: false,
+    ensureReady: async () => { },
     encrypt: async () => null,
     decrypt: async () => null,
     secureFetch: async () => new Response(),
@@ -21,19 +29,56 @@ const EncryptionContext = createContext<EncryptionContextType>({
 
 export const useEncryption = () => useContext(EncryptionContext);
 
+async function encryptAES(data: string, keyHex: string): Promise<string> {
+    const forge = await loadForge();
+    const key = forge.util.hexToBytes(keyHex);
+    const iv = forge.random.getBytesSync(12);
+    const cipher = forge.cipher.createCipher('AES-GCM', key);
+    cipher.start({ iv: iv });
+    cipher.update(forge.util.createBuffer(data, 'utf8'));
+    cipher.finish();
+    const encrypted = cipher.output.getBytes();
+    const tag = cipher.mode.tag.getBytes();
+    return forge.util.encode64(iv + tag + encrypted);
+}
+
+async function decryptAES(encryptedBase64: string, keyHex: string): Promise<string | null> {
+    try {
+        const forge = await loadForge();
+        const decoded = forge.util.decode64(encryptedBase64);
+        const iv = decoded.slice(0, 12);
+        const tag = decoded.slice(12, 28);
+        const encrypted = decoded.slice(28);
+        const key = forge.util.hexToBytes(keyHex);
+
+        const decipher = forge.cipher.createDecipher('AES-GCM', key);
+        decipher.start({ iv: iv, tag: forge.util.createBuffer(tag) });
+        decipher.update(forge.util.createBuffer(encrypted));
+        const pass = decipher.finish();
+
+        if (pass) {
+            return decipher.output.toString();
+        }
+        return null;
+    } catch (e) {
+        console.error("AES Decryption Error", e);
+        return null;
+    }
+}
+
 export const EncryptionProvider = ({ children }: { children: React.ReactNode }) => {
     const [isReady, setIsReady] = useState(false);
-    const [aesKey, setAesKey] = useState<string | null>(null);
+    // The key lives in a ref so secureFetch always sees the latest value, even when it is
+    // called right after the handshake finished (before React re-rendered).
+    const aesKeyRef = useRef<string | null>(null);
+    const handshakeRef = useRef<Promise<void> | null>(null);
 
-    // Initial Handshake with retry
-    useEffect(() => {
-        performHandshake();
-    }, []);
-
-    const performHandshake = async (retryCount = 0) => {
+    const performHandshake = useCallback(async (retryCount = 0): Promise<void> => {
         const maxRetries = 3;
 
         try {
+            const forge = await loadForge();
+
             // 1. Generate AES Key (32 bytes = 256 bit)
             const keyBytes = forge.random.getBytesSync(32);
             const keyHex = forge.util.bytesToHex(keyBytes);
@@ -81,61 +126,35 @@ export const EncryptionProvider = ({ children }: { children: React.ReactNode }) 
                 return;
             }
 
-            setAesKey(keyHex);
+            aesKeyRef.current = keyHex;
             setIsReady(true);
-            console.log("E2EE Session Established");
-
         } catch (error) {
             console.error("E2EE Handshake Error:", error);
             // Still set isReady to true to allow form submission (graceful degradation)
             setIsReady(true);
         }
-    };
+    }, []);
 
-    const encryptAES = (data: string, keyHex: string): string => {
-        const key = forge.util.hexToBytes(keyHex);
-        const iv = forge.random.getBytesSync(12);
-        const cipher = forge.cipher.createCipher('AES-GCM', key);
-        cipher.start({ iv: iv });
-        cipher.update(forge.util.createBuffer(data, 'utf8'));
-        cipher.finish();
-        const encrypted = cipher.output.getBytes();
-        const tag = cipher.mode.tag.getBytes();
-        return forge.util.encode64(iv + tag + encrypted);
-    };
+    const ensureReady = useCallback(() => {
+        if (!handshakeRef.current) handshakeRef.current = performHandshake();
+        return handshakeRef.current;
+    }, [performHandshake]);
 
-    const decryptAES = (encryptedBase64: string, keyHex: string): string | null => {
-        try {
-            const decoded = forge.util.decode64(encryptedBase64);
-            const iv = decoded.slice(0, 12);
-            const tag = decoded.slice(12, 28);
-            const encrypted = decoded.slice(28);
-            const key = forge.util.hexToBytes(keyHex);
-
-            const decipher = forge.cipher.createDecipher('AES-GCM', key);
-            decipher.start({ iv: iv, tag: forge.util.createBuffer(tag) });
-            decipher.update(forge.util.createBuffer(encrypted));
-            const pass = decipher.finish();
-
-            if (pass) {
-                return decipher.output.toString();
-            }
-            return null;
-        } catch (e) {
-            console.error("AES Decryption Error", e);
-            return null;
-        }
-    };
+    const refreshSession = useCallback(() => {
+        handshakeRef.current = performHandshake();
+        return handshakeRef.current;
+    }, [performHandshake]);
 
     const encrypt = async (data: any): Promise<string | null> => {
-        if (!aesKey) return null;
-        const json = JSON.stringify(data);
-        return encryptAES(json, aesKey);
+        await ensureReady();
+        if (!aesKeyRef.current) return null;
+        return encryptAES(JSON.stringify(data), aesKeyRef.current);
     };
 
     const decrypt = async (encrypted: string): Promise<any | null> => {
-        if (!aesKey) return null;
-        const json = decryptAES(encrypted, aesKey);
+        await ensureReady();
+        if (!aesKeyRef.current) return null;
+        const json = await decryptAES(encrypted, aesKeyRef.current);
         if (json) {
             try {
                 return JSON.parse(json);
@@ -148,13 +167,12 @@ export const EncryptionProvider = ({ children }: { children: React.ReactNode }) 
     };
 
     const secureFetch = async (url: string, options: RequestInit = {}): Promise<Response> => {
-        // Graceful degradation: if E2EE not available, use regular fetch
-        if (!isReady) {
-            throw new Error("Encryption Session not ready");
-        }
+        // Wait for the handshake (starts it if this is the first encrypted call on the page)
+        await ensureReady();
+        const aesKey = aesKeyRef.current;
 
         if (!aesKey) {
-            // E2EE not available, use regular fetch
+            // E2EE not available, use regular fetch (graceful degradation)
             console.warn("E2EE not available, using unencrypted fetch");
             return fetch(url, options);
         }
@@ -162,7 +180,7 @@ export const EncryptionProvider = ({ children }: { children: React.ReactNode }) 
         let body = options.body;
         // Encrypt body if it exists and is not GET/HEAD
         if (body && typeof body === 'string' && options.method && !['GET', 'HEAD'].includes(options.method)) {
-            const encryptedBody = encryptAES(body, aesKey);
+            const encryptedBody = await encryptAES(body, aesKey);
             body = JSON.stringify({ encryptedData: encryptedBody });
         }
 
@@ -178,7 +196,7 @@ export const EncryptionProvider = ({ children }: { children: React.ReactNode }) 
         try {
             const data = await clone.json();
             if (data.encryptedData) {
-                const decryptedJson = decryptAES(data.encryptedData, aesKey);
+                const decryptedJson = await decryptAES(data.encryptedData, aesKey);
                 if (decryptedJson) {
                     // Create a new Response with decrypted body
                     return new Response(decryptedJson, {
@@ -196,7 +214,7 @@ export const EncryptionProvider = ({ children }: { children: React.ReactNode }) 
     };
 
     return (
-        <EncryptionContext.Provider value={{ isReady, encrypt, decrypt, secureFetch, refreshSession: performHandshake }}>
+        <EncryptionContext.Provider value={{ isReady, ensureReady, encrypt, decrypt, secureFetch, refreshSession }}>
             {children}
         </EncryptionContext.Provider>
     );

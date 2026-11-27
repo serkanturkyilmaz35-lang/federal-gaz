@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { User, OTPToken, connectToDatabase } from '@/lib/models';
 import bcrypt from 'bcrypt';
-import { isLockedOut, recordFailure, clearFailures, normalizeEmail } from '@/lib/otp';
+import { registerAttempt, clearFailures, normalizeEmail } from '@/lib/otp';
 
 // Use secure token validation logic
 export async function POST(request: Request) {
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
         await connectToDatabase();
 
         // 1. The code must belong to THIS email (a bare 6-digit code is not enough), with brute-force lockout
-        if (await isLockedOut(email)) {
+        if (!(await registerAttempt(email))) {
             return NextResponse.json({ error: 'Çok fazla hatalı deneme. Lütfen 15 dakika sonra tekrar deneyin.' }, { status: 429 });
         }
 
@@ -31,7 +31,6 @@ export async function POST(request: Request) {
         });
 
         if (!otpRecord) {
-            await recordFailure(email);
             return NextResponse.json({ error: 'Geçersiz veya kullanılmış kod.' }, { status: 400 });
         }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSettings } from "@/context/SettingsContext";
 import { useEncryption } from "@/context/EncryptionContext";
@@ -60,7 +60,8 @@ const translations = {
 export default function IletisimPage() {
     const { language } = useLanguage();
     const { settings } = useSettings();
-    const { secureFetch } = useEncryption();
+    const { secureFetch, ensureReady } = useEncryption();
+    useEffect(() => { ensureReady(); }, [ensureReady]); // pre-warm so the first submit is instant
     const t = translations[language];
     const [formData, setFormData] = useState({ name: '', email: '', phone: '', message: '' });
     const [customValues, setCustomValues] = useState<Record<string, string>>({});

@@ -4,7 +4,7 @@ import { signToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
 import { Op } from 'sequelize';
 import crypto from 'crypto';
-import { isLockedOut, recordFailure, clearFailures, normalizeEmail } from '@/lib/otp';
+import { registerAttempt, clearFailures, normalizeEmail } from '@/lib/otp';
 
 export async function POST(request: Request) {
     try {
@@ -20,8 +20,8 @@ export async function POST(request: Request) {
         // 1. Verify OTP and get User in PARALLEL for speed
         await connectToDatabase();
 
-        // Brute-force protection: after 5 wrong codes the email is locked for 15 minutes
-        if (await isLockedOut(email)) {
+        // Brute-force protection: every attempt is registered first; more than 5 in 15 minutes locks the email
+        if (!(await registerAttempt(email))) {
             return NextResponse.json({ error: 'Çok fazla hatalı deneme. Lütfen 15 dakika sonra tekrar deneyin.' }, { status: 429 });
         }
 
@@ -43,7 +43,6 @@ export async function POST(request: Request) {
         ]);
 
         if (!validToken) {
-            await recordFailure(email);
             return NextResponse.json({ error: 'Geçersiz veya kullanılmış kod.' }, { status: 400 });
         }
 

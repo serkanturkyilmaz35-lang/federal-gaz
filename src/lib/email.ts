@@ -113,9 +113,9 @@ const getTransporter = () => {
             user: smtpUser,
             pass: smtpPass,
         },
+        // Default TLS settings: the previous 'SSLv3' cipher string makes the handshake fail on modern Node
         tls: {
-            rejectUnauthorized: false, // Accept self-signed certs for speed
-            ciphers: 'SSLv3'
+            minVersion: 'TLSv1.2'
         }
     });
 

@@ -17,14 +17,14 @@ export async function GET(req: Request) {
             if (!service) {
                 return NextResponse.json({ error: 'Service not found' }, { status: 404 });
             }
-            return NextResponse.json({ service }, { status: 200 });
+            return NextResponse.json({ service }, { status: 200, headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
         }
 
         const services = await Service.findAll({
             order: [['sortOrder', 'ASC'], ['id', 'ASC']],
         });
 
-        return NextResponse.json({ services }, { status: 200 });
+        return NextResponse.json({ services }, { status: 200, headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
     } catch (error) {
         console.error('Services GET Error:', error);
         return NextResponse.json({ error: 'Failed to fetch services' }, { status: 500 });

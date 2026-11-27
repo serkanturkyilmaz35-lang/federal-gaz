@@ -31,7 +31,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
                         metaDescription: dbPage.metaDescription,
                     },
                     source: 'database'
-                });
+                }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
             }
         } catch (dbError) {
             console.warn('Database not available, using defaults:', dbError);
@@ -63,7 +63,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
                 contentEn: defaultPage.contentEn,
             },
             source: 'default'
-        });
+        }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
     } catch (error) {
         console.error('Error fetching page:', error);
         return NextResponse.json({ error: 'Failed to fetch page' }, { status: 500 });

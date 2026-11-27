@@ -2,7 +2,7 @@ import { NextResponse, NextRequest } from 'next/server';
 import { connectToDatabase, Order, User, ContactRequest } from '@/lib/models';
 import { getDb } from '@/lib/db';
 import { getRealtimeUsers, getActivePages, getTopPages, getTrafficSources, getKeyMetrics, getTopCities } from '@/lib/ga4';
-import { Op } from 'sequelize';
+import { Op, fn, col } from 'sequelize';
 import { requireRole } from '@/lib/auth';
 
 const sequelize = getDb();
@@ -48,33 +48,38 @@ function getDateRange(dateRange: string, customStart?: string, customEnd?: strin
     return { start, end };
 }
 
-// Get order breakdown by status
-async function getOrderBreakdown(dateFilter?: { start: Date; end: Date }) {
+// One GROUP BY query instead of one COUNT per status (the overview used to fire 16 of them per open,
+// each a round trip and a metered Request Unit on the database).
+async function countByStatus<S extends string>(
+    model: { findAll: (o: object) => Promise<unknown[]> },
+    statuses: readonly S[],
+    dateFilter?: { start: Date; end: Date }
+): Promise<Record<S, number>> {
     const where = dateFilter ? { createdAt: { [Op.between]: [dateFilter.start, dateFilter.end] } } : {};
+    const rows = (await model.findAll({
+        attributes: ['status', [fn('COUNT', col('id')), 'n']],
+        where,
+        group: ['status'],
+        raw: true,
+    })) as Array<{ status: string; n: number | string }>;
 
-    // Use UPPERCASE status values matching database ENUM
-    const [pending, preparing, shipping, completed, cancelled] = await Promise.all([
-        Order.count({ where: { ...where, status: 'PENDING' } as any }),
-        Order.count({ where: { ...where, status: 'PREPARING' } as any }),
-        Order.count({ where: { ...where, status: 'SHIPPING' } as any }),
-        Order.count({ where: { ...where, status: 'COMPLETED' } as any }),
-        Order.count({ where: { ...where, status: 'CANCELLED' } as any }),
-    ]);
+    const out = Object.fromEntries(statuses.map((st) => [st, 0])) as Record<S, number>;
+    for (const r of rows) {
+        if (r.status in out) out[r.status as S] = Number(r.n);
+    }
+    return out;
+}
 
-    return { pending, preparing, shipping, completed, cancelled };
+// Get order breakdown by status (UPPERCASE values match the database ENUM)
+async function getOrderBreakdown(dateFilter?: { start: Date; end: Date }) {
+    const c = await countByStatus(Order, ['PENDING', 'PREPARING', 'SHIPPING', 'COMPLETED', 'CANCELLED'] as const, dateFilter);
+    return { pending: c.PENDING, preparing: c.PREPARING, shipping: c.SHIPPING, completed: c.COMPLETED, cancelled: c.CANCELLED };
 }
 
 // Get contact breakdown by status
 async function getContactBreakdown(dateFilter?: { start: Date; end: Date }) {
-    const where = dateFilter ? { createdAt: { [Op.between]: [dateFilter.start, dateFilter.end] } } : {};
-
-    const [newCount, read, replied] = await Promise.all([
-        ContactRequest.count({ where: { ...where, status: 'new' } as any }),
-        ContactRequest.count({ where: { ...where, status: 'read' } as any }),
-        ContactRequest.count({ where: { ...where, status: 'replied' } as any }),
-    ]);
-
-    return { new: newCount, read, replied };
+    const c = await countByStatus(ContactRequest, ['new', 'read', 'replied'] as const, dateFilter);
+    return { new: c.new, read: c.read, replied: c.replied };
 }
 
 export async function GET(request: NextRequest) {

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 import DataTable, { Column } from "@/components/dashboard/DataTable";
-import * as XLSX from "xlsx";
 import DateFilter, { DateRangeOption } from "@/components/dashboard/DateFilter";
 import { filterByDate } from "@/lib/dateFilterUtils";
 import CancellationModal from "@/components/dashboard/CancellationModal";

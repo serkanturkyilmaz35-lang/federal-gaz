@@ -26,6 +26,25 @@ export async function isLockedOut(email: string): Promise<boolean> {
     return fails >= MAX_FAILS;
 }
 
+/**
+ * Call BEFORE checking a submitted code. Registers the attempt first and then counts, so a burst of
+ * parallel guesses cannot all slip through a "count, then record" gap. Returns false when the email is
+ * locked; on overflow the live code is invalidated too, so a burst cannot keep guessing the same code.
+ * A successful verification should call clearFailures().
+ */
+export async function registerAttempt(email: string): Promise<boolean> {
+    if (await isLockedOut(email)) return false;
+    await recordFailure(email);
+    const used = await OTPToken.count({
+        where: { email, token: FAIL, createdAt: { [Op.gt]: new Date(Date.now() - LOCKOUT_MS) } },
+    });
+    if (used > MAX_FAILS) {
+        await invalidateOpenCodes(email);
+        return false;
+    }
+    return true;
+}
+
 export const recordFailure = (email: string) =>
     OTPToken.create({ email, token: FAIL, expiresAt: new Date(Date.now() + LOCKOUT_MS), isUsed: true });
 

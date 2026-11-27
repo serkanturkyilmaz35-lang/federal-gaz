@@ -1,38 +1,37 @@
 import { NextResponse } from 'next/server';
 import { Order, connectToDatabase } from '@/lib/models';
 import { sendEmail, getOrderNotificationEmail, getCustomerOrderConfirmationEmail } from '@/lib/email';
-import { verifyToken } from '@/lib/auth';
+import { verifyToken, requireRole } from '@/lib/auth';
 import { verifyRecaptcha } from '@/lib/recaptcha';
 import { cookies } from 'next/headers';
 
-// GET: Fetch all orders (Admin only)
+// GET: Fetch all orders (Admin/editor only; any logged-in customer used to be able to read every order)
+// ?lite=1 returns only id/status/createdAt (dashboard overview counts) instead of every order's full details JSON.
 export async function GET(req: Request) {
     try {
+        const auth = await requireRole(req);
+        if (!auth.ok) return auth.response;
+
         await connectToDatabase();
 
-        // Verify Admin Token
-        const cookieStore = await cookies();
-        const token = cookieStore.get('auth_token')?.value;
-
-        if (!token) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-        }
-
-        const decoded = verifyToken(token);
-        if (!decoded) {
-            return NextResponse.json({ error: 'Invalid Token' }, { status: 401 });
-        }
-
-        // Fetch orders sorted by newest first - LIMIT 50 for performance
-        const limit = Number(new URL(req.url).searchParams.get('limit')) || 50;
-        const offset = Number(new URL(req.url).searchParams.get('offset')) || 0;
+        const url = new URL(req.url);
+        const lite = url.searchParams.get('lite') === '1';
+        const limit = Number(url.searchParams.get('limit')) || (lite ? 5000 : 500);
+        const offset = Number(url.searchParams.get('offset')) || 0;
 
         const orders = await Order.findAll({
             order: [['createdAt', 'DESC']],
             limit,
             offset,
-            // attributes: ['id', 'userId', 'status', 'trackingNumber', 'createdAt', 'details'] // Select only needed
+            ...(lite ? { attributes: ['id', 'status', 'createdAt'] } : {}),
         });
+
+        if (lite) {
+            return NextResponse.json({
+                success: true,
+                orders: orders.map(o => ({ id: o.id, status: o.status, createdAt: o.createdAt })),
+            });
+        }
 
         // Parse 'details' if it's JSON, otherwise return as is (Legacy support)
         const parsedOrders = orders.map(order => {

@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import DataTable, { Column } from "@/components/dashboard/DataTable";
-import * as XLSX from "xlsx";
 import { useAuth } from "@/context/AuthContext";
 
 import DateFilter, { DateRangeOption } from "@/components/dashboard/DateFilter";

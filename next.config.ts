@@ -89,7 +89,7 @@ const nextConfig: NextConfig = {
       {
         // no-store for everything except public read-only endpoints,
         // which set their own s-maxage Cache-Control in their route handlers.
-        source: '/api/:path((?!products$|page-content(?:/|$)).*)',
+        source: '/api/:path((?!products(?:/|$)|page-content(?:/|$)|pages/|dashboard/services$).*)',
         headers: [
           {
             key: 'Cache-Control',

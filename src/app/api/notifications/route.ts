@@ -36,22 +36,18 @@ export async function GET() {
             }, { status: 401 });
         }
 
-        // Fetch recent orders
-        const recentOrders = await Order.findAll({
-            order: [['createdAt', 'DESC']],
-            limit: 20
-        });
+        // Only dashboard staff get order/contact notifications (customers have none)
+        if (user.role !== 'admin' && user.role !== 'editor') {
+            return NextResponse.json({ success: true, notifications: [] });
+        }
 
-        // Fetch recent contact requests
-        const recentContacts = await ContactRequest.findAll({
-            order: [['createdAt', 'DESC']],
-            limit: 20
-        });
-
-        // Get user's notification states from DB (read and deleted)
-        const userNotificationStates = await NotificationRead.findAll({
-            where: { userId: payload.id }
-        });
+        // The three queries are independent: run them together (one DB round trip instead of three)
+        const [recentOrders, recentContacts, userNotificationStates] = await Promise.all([
+            Order.findAll({ order: [['createdAt', 'DESC']], limit: 20 }),
+            ContactRequest.findAll({ order: [['createdAt', 'DESC']], limit: 20 }),
+            // user's notification states (read and deleted)
+            NotificationRead.findAll({ where: { userId: payload.id } }),
+        ]);
 
         // Create maps for quick lookup
         const readMap = new Map<string, boolean>();
