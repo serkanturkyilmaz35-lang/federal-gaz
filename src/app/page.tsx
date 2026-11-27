@@ -135,6 +135,19 @@ export default function HomePage() {
         return () => clearInterval(interval);
     }, []);
 
+    // Only download the visible slide and the next one; the rest load as the slider advances.
+    const [shownSlides, setShownSlides] = useState<number[]>([0]);
+    useEffect(() => {
+        const next = (currentSlide + 1) % heroImages.length;
+        setShownSlides((prev) => Array.from(new Set([...prev, currentSlide, next])));
+    }, [currentSlide, heroImages.length]);
+
+    // Unsplash serves webp/avif and lower quality on request: ~60-70% smaller, same look at 1600px.
+    const optimizeHero = (src: string) =>
+        src.includes("images.unsplash.com") && !src.includes("auto=")
+            ? src.replace(/w=\d+/, "w=1600").replace(/&h=\d+/, "") + "&auto=format&q=75"
+            : src;
+
     const nextSlide = () => {
         setCurrentSlide((prev) => (prev + 1) % heroImages.length);
     };
@@ -163,7 +176,9 @@ export default function HomePage() {
                             key={index}
                             className={`absolute inset-0 transition-opacity duration-1000 ${index === currentSlide ? 'opacity-100' : 'opacity-0'}`}
                             style={{
-                                backgroundImage: `linear-gradient(rgba(41, 40, 40, 0.4) 0%, rgba(41, 40, 40, 0.6) 100%), url("${image}")`,
+                                backgroundImage: shownSlides.includes(index)
+                                    ? `linear-gradient(rgba(41, 40, 40, 0.4) 0%, rgba(41, 40, 40, 0.6) 100%), url("${optimizeHero(image)}")`
+                                    : "none",
                                 backgroundSize: 'cover',
                                 backgroundPosition: 'center',
                                 backgroundRepeat: 'no-repeat',
@@ -239,6 +254,8 @@ export default function HomePage() {
                                         <img
                                             src={product.image}
                                             alt={product.title}
+                                            loading="lazy"
+                                            decoding="async"
                                             className="h-full w-full object-contain"
                                         />
                                     </div>
@@ -262,7 +279,7 @@ export default function HomePage() {
                     <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
                         {servicesItems.map((service, index) => (
                             <Link key={index} href={service.link} className="flex flex-col overflow-hidden rounded-xl bg-background-light shadow-md transition-transform hover:scale-105 dark:bg-background-dark">
-                                <img src={service.image} alt={service.title} className="h-48 w-full object-cover" />
+                                <img src={service.image} alt={service.title} loading="lazy" decoding="async" className="h-48 w-full object-cover" />
                                 <div className="p-6 text-center">
                                     <h3 className="mb-2 text-xl font-bold text-secondary dark:text-white">{service.title}</h3>
                                     <p className="text-secondary/70 dark:text-white/60">{service.description}</p>

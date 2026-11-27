@@ -96,6 +96,8 @@ export default function Header() {
                             <img
                                 src={settings.logo_url || "/logo.jpg"}
                                 alt={settings.site_name || "Federal Gaz Logo"}
+                                fetchPriority="high"
+                                decoding="async"
                                 className="h-16 lg:h-24 w-auto object-contain"
                                 style={{ mixBlendMode: 'multiply' }}
                             />

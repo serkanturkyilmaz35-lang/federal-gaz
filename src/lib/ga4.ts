@@ -1,4 +1,5 @@
 import { BetaAnalyticsDataClient } from '@google-analytics/data';
+import { unstable_cache } from 'next/cache';
 
 let analyticsClient: BetaAnalyticsDataClient | null = null;
 
@@ -12,11 +13,9 @@ function getAnalyticsClient(): BetaAnalyticsDataClient | null {
     }
 
     // Debug: log first 50 chars to verify env var is loaded
-    console.log('GA4: Credentials JSON starts with:', credentialsJson.substring(0, 50));
 
     try {
         const credentials = JSON.parse(credentialsJson);
-        console.log('GA4: Parsed credentials, project_id:', credentials.project_id);
         analyticsClient = new BetaAnalyticsDataClient({ credentials });
         return analyticsClient;
     } catch (error) {
@@ -25,7 +24,7 @@ function getAnalyticsClient(): BetaAnalyticsDataClient | null {
     }
 }
 
-export async function getRealtimeUsers(): Promise<{ activeUsers: number; mobileUsers: number; desktopUsers: number }> {
+async function getRealtimeUsersRaw(): Promise<{ activeUsers: number; mobileUsers: number; desktopUsers: number }> {
     const client = getAnalyticsClient();
     const propertyId = process.env.GA_PROPERTY_ID;
 
@@ -69,7 +68,7 @@ export async function getRealtimeUsers(): Promise<{ activeUsers: number; mobileU
     }
 }
 
-export async function getActivePages(): Promise<Array<{ url: string; users: number; percentage: number }>> {
+async function getActivePagesRaw(): Promise<Array<{ url: string; users: number; percentage: number }>> {
     const client = getAnalyticsClient();
     const propertyId = process.env.GA_PROPERTY_ID;
 
@@ -96,7 +95,7 @@ export async function getActivePages(): Promise<Array<{ url: string; users: numb
     }
 }
 
-export async function getTopPages(startDate: string = 'today', endDate: string = 'today'): Promise<Array<{ name: string; views: number; unique: number; bounceRate: string }>> {
+async function getTopPagesRaw(startDate: string = 'today', endDate: string = 'today'): Promise<Array<{ name: string; views: number; unique: number; bounceRate: string }>> {
     const client = getAnalyticsClient();
     const propertyId = process.env.GA_PROPERTY_ID;
 
@@ -128,7 +127,7 @@ export async function getTopPages(startDate: string = 'today', endDate: string =
     }
 }
 
-export async function getTotalPageViews(startDate: string = 'today', endDate: string = 'today'): Promise<number> {
+async function getTotalPageViewsRaw(startDate: string = 'today', endDate: string = 'today'): Promise<number> {
     const client = getAnalyticsClient();
     const propertyId = process.env.GA_PROPERTY_ID;
 
@@ -147,7 +146,7 @@ export async function getTotalPageViews(startDate: string = 'today', endDate: st
     }
 }
 
-export async function getTrafficSources(startDate: string = 'today', endDate: string = 'today'): Promise<Array<{ source: string; users: number; percentage: number }>> {
+async function getTrafficSourcesRaw(startDate: string = 'today', endDate: string = 'today'): Promise<Array<{ source: string; users: number; percentage: number }>> {
     const client = getAnalyticsClient();
     const propertyId = process.env.GA_PROPERTY_ID;
 
@@ -176,7 +175,7 @@ export async function getTrafficSources(startDate: string = 'today', endDate: st
     }
 }
 
-export async function getKeyMetrics(startDate: string = 'today', endDate: string = 'today'): Promise<{ pageViews: number; uniqueVisitors: number; bounceRate: number; avgSessionDuration: number }> {
+async function getKeyMetricsRaw(startDate: string = 'today', endDate: string = 'today'): Promise<{ pageViews: number; uniqueVisitors: number; bounceRate: number; avgSessionDuration: number }> {
     const client = getAnalyticsClient();
     const propertyId = process.env.GA_PROPERTY_ID;
 
@@ -209,7 +208,7 @@ export async function getKeyMetrics(startDate: string = 'today', endDate: string
     }
 }
 
-export async function getTopCities(startDate: string = 'today', endDate: string = 'today'): Promise<Array<{ city: string; users: number; percentage: number }>> {
+async function getTopCitiesRaw(startDate: string = 'today', endDate: string = 'today'): Promise<Array<{ city: string; users: number; percentage: number }>> {
     const client = getAnalyticsClient();
     const propertyId = process.env.GA_PROPERTY_ID;
 
@@ -237,3 +236,19 @@ export async function getTopCities(startDate: string = 'today', endDate: string 
         return [];
     }
 }
+
+// ---- Cached public API ----
+// Each GA4 call is a round trip to Google; the dashboard fires 7 of them on every open.
+// Cache per (function, args) so repeat opens / multiple admins are instant.
+function cachedGA<A extends unknown[], R>(key: string, seconds: number, fn: (...a: A) => Promise<R>) {
+    return (...args: A): Promise<R> =>
+        unstable_cache(() => fn(...args), ['ga4', key, ...args.map(String)], { revalidate: seconds })();
+}
+
+export const getRealtimeUsers = cachedGA('realtime', 30, getRealtimeUsersRaw);
+export const getActivePages = cachedGA('active-pages', 30, getActivePagesRaw);
+export const getTopPages = cachedGA('top-pages', 180, getTopPagesRaw);
+export const getTotalPageViews = cachedGA('total-views', 180, getTotalPageViewsRaw);
+export const getTrafficSources = cachedGA('traffic-sources', 180, getTrafficSourcesRaw);
+export const getKeyMetrics = cachedGA('key-metrics', 180, getKeyMetricsRaw);
+export const getTopCities = cachedGA('top-cities', 180, getTopCitiesRaw);
