@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Anton } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -11,13 +11,6 @@ const inter = Inter({
     subsets: ["latin"],
     weight: ["400", "500", "700", "900"],
     variable: "--font-inter",
-});
-
-const anton = Anton({
-    subsets: ["latin", "latin-ext"],
-    weight: "400",
-    variable: "--font-anton",
-    display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -96,7 +89,6 @@ export const metadata: Metadata = {
 import SecurityProvider from "@/components/SecurityProvider";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import CookieBanner from "@/components/CookieBanner";
-import FloatingOrder from "@/components/FloatingOrder";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { NotificationProvider } from "@/context/NotificationContext";
@@ -249,7 +241,7 @@ export default async function RootLayout({
                     />
                 )}
             </head>
-            <body className={`${inter.variable} ${anton.variable} font-display antialiased`}>
+            <body className={`${inter.variable} font-display antialiased`}>
                 <LanguageProvider>
                     <AuthProvider>
                         <SettingsProvider initialSettings={settings}>
@@ -269,7 +261,6 @@ export default async function RootLayout({
                                                     </main>
                                                     <Footer />
                                                 </div>
-                                                <FloatingOrder />
                                                 <CookieBanner />
                                             </div>
                                         )}

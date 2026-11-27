@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSettings } from "@/context/SettingsContext";
-import { Reveal, Tilt, ScrollProgress } from "@/components/motion";
-import GasPallet from "@/components/GasPallet";
+import { Reveal, Tilt, ParallaxStage } from "@/components/motion";
 import { usePageContent, getSectionValue } from "@/hooks/usePageContent";
 
 const translations = {
@@ -158,25 +157,6 @@ export default function HomePage() {
         setCurrentSlide((prev) => (prev - 1 + heroImages.length) % heroImages.length);
     };
 
-    const steps = language === 'EN'
-        ? [
-            { t: "Choose your gas", d: "Pick the gas type and cylinder you need from our product range." },
-            { t: "Place your order", d: "Send your order online in a minute with the order form." },
-            { t: "We prepare & deliver", d: "Our team prepares your order and delivers it to your site." },
-            { t: "Ready to use", d: "Receive your cylinders ready for production." },
-        ]
-        : [
-            { t: "Gazını seç", d: "Ürün yelpazemizden ihtiyacın olan gaz ve tüp tipini seç." },
-            { t: "Siparişini ver", d: "Sipariş formuyla talebini çevrimiçi olarak hızlıca ilet." },
-            { t: "Hazırlayıp teslim edelim", d: "Ekibimiz siparişini hazırlar ve adresine teslim eder." },
-            { t: "Kullanıma hazır", d: "Tüplerin üretimine hazır şekilde elinde olsun." },
-        ];
-    const stepsTitle = language === 'EN' ? 'Simple process. Reliable results.' : 'Basit süreç. Güvenilir sonuç.';
-    const eyebrowAbout = language === 'EN' ? 'About us' : 'Hakkımızda';
-    const eyebrowServices = language === 'EN' ? 'Services' : 'Hizmetler';
-    const eyebrowProducts = language === 'EN' ? 'Products' : 'Ürünler';
-    const orderLabel = heroButtonText;
-
     return (
         <>
             {/* Announcement */}
@@ -195,140 +175,142 @@ export default function HomePage() {
                 </div>
             </div>
 
-            {/* Hero: giant headline + crane load */}
-            <ScrollProgress>
-                <section className="fg-gridbg relative overflow-hidden">
-                    <div className="mx-auto max-w-7xl px-4 pb-14 pt-10 md:pt-14">
-                        <div className="relative">
-                            <h1 className="fg-display relative z-0 text-center text-[clamp(44px,11vw,150px)] text-secondary">{heroTitle}</h1>
-                            <div className="fg-lower pointer-events-none absolute inset-x-0 -top-10 z-10 mx-auto w-[min(86vw,560px)] md:-top-14" style={{ top: undefined }}>
-                                <div className="fg-sway"><GasPallet className="w-full drop-shadow-[0_30px_30px_rgba(0,0,0,.25)]" /></div>
-                            </div>
-                        </div>
-                        <div className="mt-[min(52vw,340px)] flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
-                            <Reveal className="max-w-md"><p className="fg-mono text-secondary/80 !tracking-[.08em] !text-sm leading-relaxed">{heroDesc}</p></Reveal>
-                            <Reveal delay={150}>
-                                <Link href="/siparis" className="fg-btn inline-flex h-14 items-center gap-3 rounded-lg bg-primary px-8 text-lg font-extrabold text-white shadow-[0_14px_30px_-12px_rgba(177,51,41,.9)] transition-transform hover:scale-105">
-                                    {orderLabel}
-                                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 12h14m-6-6 6 6-6 6" /></svg>
-                                </Link>
-                            </Reveal>
-                        </div>
-                    </div>
-                </section>
-            </ScrollProgress>
-
-            {/* Photo band (hero images from CMS) */}
-            <section className="bg-secondary">
-                <div className="relative mx-auto h-[46vw] max-h-[520px] min-h-[220px] max-w-7xl overflow-hidden md:rounded-b-3xl">
+            {/* Hero Section with Slider */}
+            <section className="relative">
+                <div className="relative min-h-[560px] overflow-hidden">
                     {heroImages.map((image, index) => (
-                        <div key={index} className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${index === currentSlide ? 'opacity-100 fg-kb' : 'opacity-0'}`}
-                            style={{ backgroundImage: shownSlides.includes(index) ? `linear-gradient(rgba(41,40,40,.15), rgba(41,40,40,.45)), url("${optimizeHero(image)}")` : 'none' }} />
+                        <div
+                            key={index}
+                            className={`absolute inset-0 transition-opacity duration-1000 ${index === currentSlide ? 'opacity-100 fg-kb' : 'opacity-0'}`}
+                            style={{
+                                backgroundImage: shownSlides.includes(index)
+                                    ? `linear-gradient(rgba(41, 40, 40, 0.4) 0%, rgba(41, 40, 40, 0.6) 100%), url("${optimizeHero(image)}")`
+                                    : "none",
+                                backgroundSize: 'cover',
+                                backgroundPosition: 'center',
+                                backgroundRepeat: 'no-repeat',
+                            }}
+                        />
                     ))}
-                    <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 gap-2">
+
+                    <ParallaxStage className="relative z-10 flex min-h-[560px] flex-col items-center justify-center gap-6 p-4 text-center">
+                        <div className="fg-layer flex max-w-3xl flex-col gap-4" style={{ '--dx': '14px' } as React.CSSProperties}>
+                            <Reveal><h1 className="text-4xl font-black leading-tight tracking-[-0.033em] text-white [text-shadow:0_4px_30px_rgba(0,0,0,.35)] md:text-6xl">{heroTitle}</h1></Reveal>
+                            <Reveal delay={150}><h2 className="text-base font-normal leading-normal text-white md:text-lg">{heroDesc}</h2></Reveal>
+                        </div>
+                        <Reveal delay={300}><div className="mt-4 flex flex-wrap justify-center gap-4">
+                            <Link href="/siparis" className="fg-btn flex h-12 min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-primary px-6 text-base font-bold leading-normal tracking-[0.015em] text-white transition-transform hover:scale-105 hover:bg-primary/90">
+                                <span className="truncate">{heroButtonText}</span>
+                            </Link>
+                        </div></Reveal>
+                    </ParallaxStage>
+
+                    {/* Slider Controls - Mobile: Bottom aligned, Desktop: Center aligned */}
+                    <button
+                        onClick={prevSlide}
+                        className="absolute left-4 bottom-20 md:top-1/2 md:bottom-auto z-20 -translate-y-1/2 rounded-full bg-white/30 p-2 md:p-3 text-white backdrop-blur-sm transition-all hover:bg-white/50 focus:outline-none"
+                    >
+                        <svg className="h-5 w-5 md:h-6 md:w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <button
+                        onClick={nextSlide}
+                        className="absolute right-4 bottom-20 md:top-1/2 md:bottom-auto z-20 -translate-y-1/2 rounded-full bg-white/30 p-2 md:p-3 text-white backdrop-blur-sm transition-all hover:bg-white/50 focus:outline-none"
+                    >
+                        <svg className="h-5 w-5 md:h-6 md:w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+
+                    {/* Slider Indicators */}
+                    <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 gap-2">
                         {heroImages.map((_, index) => (
-                            <button key={index} aria-label={`slide ${index + 1}`} onClick={() => setCurrentSlide(index)} className={`h-2 rounded-full transition-all ${index === currentSlide ? 'w-8 bg-white' : 'w-2 bg-white/50'}`} />
+                            <button
+                                key={index}
+                                onClick={() => setCurrentSlide(index)}
+                                className={`h-2 w-2 rounded-full transition-all focus:outline-none ${index === currentSlide ? 'w-8 bg-white' : 'bg-white/50'}`}
+                            />
                         ))}
                     </div>
-                    <button aria-label="prev" onClick={prevSlide} className="absolute left-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-white/25 p-3 text-white backdrop-blur-sm transition hover:bg-white/45"><svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg></button>
-                    <button aria-label="next" onClick={nextSlide} className="absolute right-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-white/25 p-3 text-white backdrop-blur-sm transition hover:bg-white/45"><svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg></button>
                 </div>
             </section>
 
-            {/* About */}
-            <section className="bg-[#fbf3ee] py-20 dark:bg-background-dark md:py-28">
+            {/* About Us Section */}
+            <section className="bg-background-light py-16 dark:bg-background-dark sm:py-24">
                 <div className="mx-auto max-w-7xl px-4">
-                    <Reveal>
-                        <p className="fg-mono text-primary">{eyebrowAbout}</p>
-                        <h2 className="fg-display mt-4 max-w-4xl text-4xl text-secondary dark:text-white md:text-7xl">{aboutTitle}</h2>
-                        <p className="mt-8 max-w-3xl text-lg font-medium uppercase leading-relaxed tracking-wide text-secondary/80 dark:text-white/70">{aboutDesc}</p>
-                        <Link href="/hakkimizda" className="mt-8 inline-block font-bold text-primary underline-offset-4 hover:underline">{aboutLinkText}</Link>
+                    <Reveal className="mx-auto max-w-3xl text-center">
+                        <h2 className="text-3xl font-bold leading-tight tracking-[-0.015em] text-secondary dark:text-white sm:text-4xl">{aboutTitle}</h2>
+                        <span className="fg-underline" />
+                        <p className="mt-6 text-lg font-normal leading-relaxed text-secondary/80 dark:text-white/70">{aboutDesc}</p>
+                        <div className="mt-8">
+                            <Link href="/hakkimizda" className="font-bold text-primary hover:underline">{aboutLinkText}</Link>
+                        </div>
                     </Reveal>
                 </div>
             </section>
 
-            {/* Services on dark, crane load travelling in the middle */}
-            <ScrollProgress>
-                <section className="relative overflow-hidden bg-[#1c1a1a] py-20 text-white md:py-32">
-                    <div className="mx-auto max-w-7xl px-4">
-                        <Reveal className="mx-auto max-w-3xl text-center">
-                            <p className="fg-mono text-accent">{eyebrowServices}</p>
-                            <h2 className="fg-display mt-4 text-4xl md:text-6xl">{servicesTitle}</h2>
-                            <p className="mt-4 text-white/70">{servicesDesc}</p>
-                        </Reveal>
-                        <div className="relative mt-14 grid gap-8 md:mt-20 md:grid-cols-3">
-                            <div className="fg-lower pointer-events-none absolute left-1/2 top-[-6%] z-0 hidden w-[34%] -translate-x-1/2 opacity-90 md:block"><div className="fg-sway"><GasPallet className="w-full" /></div></div>
-                            {servicesItems.map((service, index) => (
-                                <Reveal key={index} delay={index * 120} className={index === 1 ? 'md:mt-72' : index === 2 ? 'md:mt-24' : ''}>
-                                    <Tilt className="fg-panel relative z-10">
-                                        <Link href={service.link} className="block">
-                                            <div className="overflow-hidden"><img src={service.image} alt={service.title} loading="lazy" decoding="async" className="fg-card-img h-48 w-full object-cover" /></div>
-                                            <div className="p-6">
-                                                <span className="fg-mono mb-2 block text-accent">{String(index + 1).padStart(2, "0")}</span>
-                                                <h3 className="fg-display text-3xl">{service.title}</h3>
-                                                <p className="mt-3 text-white/65">{service.description}</p>
-                                            </div>
-                                        </Link>
-                                    </Tilt>
-                                </Reveal>
+            {/* Ürün Yelpazemiz - Slider */}
+            <section className="py-16 dark:bg-background-dark" style={{ backgroundColor: '#ece6e4' }}>
+                <div className="mx-auto max-w-7xl px-4">
+                    <Reveal className="mb-10 text-center"><h2 className="text-3xl font-bold text-secondary dark:text-white">{productsTitle}</h2><span className="fg-underline" /></Reveal>
+                    <div className="relative overflow-hidden">
+                        <div className="flex animate-slide-infinite gap-8">
+                            {[...products, ...products].map((product, index) => (
+                                <div key={index} className="w-64 flex-shrink-0"><Tilt className="fg-panel-light fg-panel">
+                                    <div className="h-64 w-full bg-white flex items-center justify-center">
+                                        <img
+                                            src={product.image}
+                                            alt={product.title}
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="h-full w-full object-contain"
+                                        />
+                                    </div>
+                                    <div className="py-1 text-center bg-[#b13329]">
+                                        <span className="text-sm font-bold text-white">{product.title}</span>
+                                    </div>
+                                </Tilt></div>
                             ))}
                         </div>
-                        <div className="mt-14 text-center">
-                            <Link href="/hizmetler" className="fg-btn inline-flex items-center gap-2 rounded-lg border border-white/25 px-6 py-3 font-bold transition hover:border-accent hover:text-accent">
-                                {servicesButtonText}
-                                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
-                            </Link>
-                        </div>
                     </div>
-                </section>
-            </ScrollProgress>
+                </div>
+            </section>
 
-            {/* Products */}
-            <section className="bg-[#fbf3ee] py-20 dark:bg-background-dark md:py-28">
+            {/* Services Section */}
+            <section className="bg-secondary/5 py-16 dark:bg-white/5 sm:py-24">
                 <div className="mx-auto max-w-7xl px-4">
-                    <Reveal>
-                        <p className="fg-mono text-primary">{eyebrowProducts}</p>
-                        <h2 className="fg-display mt-4 text-4xl text-secondary dark:text-white md:text-7xl">{productsTitle}</h2>
+                    <Reveal className="mx-auto mb-12 max-w-3xl text-center">
+                        <h2 className="text-3xl font-bold leading-tight tracking-[-0.015em] text-secondary dark:text-white sm:text-4xl">{servicesTitle}</h2>
+                        <span className="fg-underline" />
+                        <p className="mt-4 text-lg font-normal leading-relaxed text-secondary/80 dark:text-white/70">{servicesDesc}</p>
                     </Reveal>
-                    <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-                        {products.map((product, index) => (
-                            <Reveal key={index} delay={(index % 4) * 80}>
-                                <Tilt className="fg-paper">
-                                    <Link href="/urunler" className="block">
-                                        <div className="flex aspect-square items-center justify-center rounded-t-md bg-white p-3"><img src={product.image} alt={product.title} loading="lazy" decoding="async" className="fg-card-img h-full w-full object-contain" /></div>
-                                        <div className="flex items-center justify-between gap-2 border-t border-secondary/10 px-4 py-3">
-                                            <h3 className="fg-display text-xl text-secondary md:text-2xl">{product.title}</h3>
-                                            <span className="fg-mono shrink-0 text-primary">{String(index + 1).padStart(2, "0")}</span>
+                    <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                        {servicesItems.map((service, index) => (
+                            <Reveal key={index} delay={index * 100}>
+                                <Tilt className="fg-panel fg-panel-light">
+                                    <Link href={service.link} className="flex flex-col">
+                                        <div className="overflow-hidden"><img src={service.image} alt={service.title} loading="lazy" decoding="async" className="fg-card-img h-48 w-full object-cover" /></div>
+                                        <div className="p-6">
+                                            <span className="fg-mono mb-2 block text-primary">{String(index + 1).padStart(2, "0")}</span>
+                                            <h3 className="mb-2 text-xl font-bold text-secondary dark:text-white">{service.title}</h3>
+                                            <p className="text-secondary/70 dark:text-white/60">{service.description}</p>
                                         </div>
                                     </Link>
                                 </Tilt>
                             </Reveal>
                         ))}
                     </div>
-                </div>
-            </section>
-
-            {/* Steps */}
-            <section className="fg-gridbg py-20 md:py-28">
-                <div className="mx-auto max-w-7xl px-4">
-                    <Reveal><h2 className="fg-display max-w-3xl text-4xl text-secondary md:text-6xl">{stepsTitle}</h2></Reveal>
-                    <div className="mt-14 grid gap-8 md:grid-cols-2">
-                        {steps.map((st, i) => (
-                            <Reveal key={i} delay={(i % 2) * 120}>
-                                <div className="fg-paper relative p-8 transition-transform duration-500 hover:rotate-0" style={{ transform: `rotate(${i % 2 ? 1.2 : -1.2}deg)` }}>
-                                    <span className="absolute right-4 top-4 h-3 w-3 bg-secondary" /><span className="absolute bottom-4 left-4 h-3 w-3 bg-primary" />
-                                    <div className="fg-bignum">{String(i + 1).padStart(2, "0")}</div>
-                                    <h3 className="fg-display mt-4 text-3xl text-secondary">{st.t}</h3>
-                                    <p className="mt-3 max-w-md text-secondary/70">{st.d}</p>
-                                </div>
-                            </Reveal>
-                        ))}
-                    </div>
-                    <div className="mt-14 text-center">
-                        <Link href="/siparis" className="fg-btn inline-flex h-14 items-center gap-3 rounded-lg bg-primary px-10 text-lg font-extrabold text-white shadow-[0_14px_30px_-12px_rgba(177,51,41,.9)] transition-transform hover:scale-105">{orderLabel}</Link>
+                    <div className="mt-8 text-center">
+                        <Link href="/hizmetler" className="fg-btn inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-bold text-white transition-transform hover:scale-105 hover:bg-primary/90">
+                            <span>{servicesButtonText}</span>
+                            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                            </svg>
+                        </Link>
                     </div>
                 </div>
-            </section>
+            </section >
         </>
     );
 }

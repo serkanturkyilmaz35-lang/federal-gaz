@@ -80,26 +80,3 @@ export function ParallaxStage({ children, className = "" }: { children: ReactNod
     }, []);
     return <div ref={ref} className={`fg-stage ${className}`}>{children}</div>;
 }
-
-/** Writes --p (0..1) = how far the element has travelled through the viewport. Only listens while on screen. */
-export function ScrollProgress({ children, className = "" }: { children: ReactNode; className?: string }) {
-    const ref = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        const el = ref.current;
-        if (!el || reduced()) return;
-        let raf = 0, on = false;
-        const update = () => {
-            const r = el.getBoundingClientRect(), vh = window.innerHeight;
-            const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
-            el.style.setProperty("--p", p.toFixed(3));
-        };
-        const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
-        const io = new IntersectionObserver(([e]) => {
-            if (e.isIntersecting && !on) { on = true; window.addEventListener("scroll", onScroll, { passive: true }); update(); }
-            else if (!e.isIntersecting && on) { on = false; window.removeEventListener("scroll", onScroll); }
-        });
-        io.observe(el);
-        return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
-    }, []);
-    return <div ref={ref} className={className} style={{ "--p": 0 } as CSSProperties}>{children}</div>;
-}
