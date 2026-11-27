@@ -60,7 +60,7 @@ export async function GET(
         }, {
             headers: {
                 // Cache for 1 minute, revalidate in background
-                'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+                'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300', 'Netlify-Vary': 'query',
             },
         });
     } catch (error) {
